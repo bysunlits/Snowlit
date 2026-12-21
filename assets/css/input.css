@@ -106,6 +106,10 @@ body.reading-quiet-mode .ambient-snow-canvas {
     border-color 0.38s ease;
 }
 
+.liquid-glass.fixed {
+  position: fixed;
+}
+
 .liquid-glass-interactive {
   --mx: 50%;
   --my: 0%;
