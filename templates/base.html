@@ -40,7 +40,7 @@
   <!-- Floating Morphing Liquid Glass Top Navigation Capsule -->
   <header class="fixed top-4 sm:top-5 inset-x-0 z-40 px-3 sm:px-6 pointer-events-none">
     <div id="topNavCapsule" class="nav-capsule liquid-glass-interactive pointer-events-auto mx-auto rounded-full px-2 sm:px-3 py-1.5 flex items-center justify-between gap-1.5{% if is_detail || active_nav == "studio" %} scrolled{% endif %}">
-      <a href="/" class="relative z-10 group flex items-center gap-2 pl-0.5 pr-1 py-0.5 rounded-full hover:bg-white/50 transition-all duration-300 text-left shrink-0">
+      <a href="/" class="relative z-10 group flex items-center p-0.5 rounded-full hover:bg-white/50 transition-all duration-300 text-left shrink-0">
         <span class="relative flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-white/95 via-cyan-50/80 to-amber-50/80 border border-white shadow-sm shrink-0">
           {% if !brand.icon_url.is_empty() %}
           <img src="{{ brand.icon_url }}" alt="" class="w-4 h-4 object-contain transition-transform duration-500 group-hover:rotate-45" />
@@ -58,7 +58,7 @@
           </svg>
           {% endif %}
         </span>
-        <span class="nav-expand-item text-[13.5px] font-semibold tracking-tight text-slate-800 pr-1.5">{{ brand.name }}{% if !brand.handle.is_empty() %} <span class="font-normal text-slate-400">{{ brand.handle }}</span>{% endif %}</span>
+        <span class="nav-expand-item nav-brand-label text-[13.5px] font-semibold tracking-tight text-slate-800">{{ brand.name }}{% if !brand.handle.is_empty() %} <span class="font-normal text-slate-400">{{ brand.handle }}</span>{% endif %}</span>
       </a>
 
       <nav aria-label="主导航" class="relative z-10 flex items-center gap-0.5 bg-slate-900/[0.035] p-0.5 rounded-full border border-white/60">
