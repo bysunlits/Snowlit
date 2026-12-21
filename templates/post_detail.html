@@ -93,19 +93,9 @@
           </div>
 
           <footer class="mt-12 pt-8 border-t border-slate-200/80">
-            <!-- Winter Resonance Counter -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-slate-50/80 border border-slate-200/60 mb-8">
-              <p class="text-xs sm:text-[13px] text-slate-600">雪落无声，感谢读到这里。</p>
-              <button
-                id="resonanceBtn"
-                type="button"
-                data-slug="{{ post.slug }}"
-                class="glass-lift shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium bg-white border border-slate-200/80 text-slate-800 shadow-sm hover:border-[#3b97ad]/50"
-              >
-                <span class="text-[#e59352]">✦</span>
-                <span>冬日共鸣</span>
-                <span id="resonanceCount" class="font-mono-code text-[#2b7f95] font-semibold">{{ post.resonance_count }}</span>
-              </button>
+            <!-- Quiet Post Outro -->
+            <div class="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/60 mb-8 text-center">
+              <p class="text-xs sm:text-[13px] text-slate-600">{{ brand.post_footer }}</p>
             </div>
 
             <!-- Giscus GitHub-OAuth Comments (always disabled for owner-only private posts) -->

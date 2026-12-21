@@ -39,6 +39,9 @@ pub struct Profile {
     /// Legacy single highlight sentence (pre-mottos data); migrated into `mottos` on load.
     #[serde(default, skip_serializing)]
     pub bio_highlight: String,
+    /// Optional custom outro line shown at the bottom of every post.
+    #[serde(default)]
+    pub post_footer: String,
 }
 
 /// Site branding rendered by `base.html` on every page (nav brand, footer, terminal host).
@@ -48,6 +51,7 @@ pub struct Brand {
     pub handle: String,
     pub tagline: String,
     pub year: i32,
+    pub post_footer: String,
     /// Optional custom site icon URL (auto-detected from `static/img/site-icon.{svg,png,webp}`).
     /// Empty uses the built-in snowflake icon & `/static/img/favicon.svg`.
     pub icon_url: String,
@@ -73,6 +77,11 @@ impl Brand {
             handle: p.handle.trim().to_string(),
             tagline: p.tagline.trim().to_string(),
             year: Utc::now().year(),
+            post_footer: if p.post_footer.trim().is_empty() {
+                "雪落无声，感谢读到这里。".to_string()
+            } else {
+                p.post_footer.trim().to_string()
+            },
             icon_url: detect_site_icon(),
         }
     }
@@ -349,6 +358,7 @@ fn sanitize(input: SiteSettingsInput) -> AppResult<SiteSettingsInput> {
             .filter(|m| !m.is_empty())
             .collect(),
         bio_highlight: String::new(),
+        post_footer: clip(&input.profile.post_footer, 120),
     };
 
     let friends = input
@@ -439,6 +449,7 @@ fn default_site() -> SiteSettingsInput {
                 "慢慢来，比较快。".into(),
             ],
             bio_highlight: String::new(),
+            post_footer: "雪落无声，感谢读到这里。".into(),
         },
         projects: vec![ProjectItem {
             name: "your-project".into(),

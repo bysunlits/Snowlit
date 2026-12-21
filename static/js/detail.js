@@ -1,4 +1,4 @@
-// Post Detail View: Reading progress, TOC scroll-spy, font switcher, code copy, resonance counter
+// Post Detail View: Reading progress, TOC scroll-spy, font switcher, code copy
 (() => {
   function initReadingProgressAndToc() {
     const progressBar = document.getElementById("readingProgressBar");
@@ -107,33 +107,6 @@
         } catch (_) {}
       });
     });
-
-    // Resonance counter (backed by SQLite atomic increment)
-    const resBtn = document.getElementById("resonanceBtn");
-    const resCount = document.getElementById("resonanceCount");
-    if (resBtn && resCount) {
-      const slug = resBtn.dataset.slug;
-      const storageKey = `snowlit_resonated_${slug}`;
-      if (localStorage.getItem(storageKey) === "1") {
-        resBtn.classList.add("border-[#3b97ad]/60");
-      }
-      resBtn.addEventListener("click", async () => {
-        if (localStorage.getItem(storageKey) === "1") {
-          if (window.showToast) window.showToast("你已经留下过冬日共鸣啦 ✦");
-          return;
-        }
-        try {
-          const resp = await fetch(`/api/posts/${encodeURIComponent(slug)}/resonance`, { method: "POST" });
-          if (resp.ok) {
-            const data = await resp.json();
-            resCount.textContent = String(data.resonance_count);
-            localStorage.setItem(storageKey, "1");
-            resBtn.classList.add("border-[#3b97ad]/60");
-            if (window.showToast) window.showToast("感谢你的冬日共鸣 ✦");
-          }
-        } catch (_) {}
-      });
-    }
   }
 
   document.addEventListener("DOMContentLoaded", () => {

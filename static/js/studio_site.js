@@ -86,7 +86,8 @@
       ["pfHandle", "handle"],
       ["pfTagline", "tagline"],
       ["pfBadge", "badge"],
-      ["pfBio", "bio"]
+      ["pfBio", "bio"],
+      ["pfPostFooter", "post_footer"]
     ];
     map.forEach(([id, key]) => {
       const input = $(id);
