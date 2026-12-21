@@ -1,6 +1,6 @@
 {% if !profile.mottos.is_empty() %}
 <p class="motto-rotator mt-3 pl-3.5 border-l-2 border-[#e59352]/70 font-serif-editorial text-[17px] sm:text-[20px] leading-snug text-[#236d82]" data-motto-rotator>
-  {% for motto in profile.mottos %}<span class="motto-ghost">{{ motto }}</span>{% endfor %}
-  <span class="motto-live" aria-hidden="true"><span class="motto-text">{{ profile.mottos[0] }}</span><span class="motto-caret"></span></span>
+  {% for motto in profile.mottos %}<span class="motto-item hidden">{{ motto }}</span>{% endfor %}
+  <span class="motto-live"><span class="motto-text"></span><noscript>{{ profile.mottos[0] }}</noscript><span class="motto-caret" aria-hidden="true"></span></span>
 </p>
 {% endif %}

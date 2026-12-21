@@ -553,18 +553,10 @@ input[type="range"].glass-slider::-webkit-slider-thumb:hover {
   animation: gentleRise 0.52s var(--spring-ease) forwards;
 }
 
-/* Rotating motto (typewriter). Ghost copies share one grid cell so the line
-   reserves the height of the longest motto and the card never jumps. */
+/* Rotating motto (typewriter). Reserve one line height so erasing never collapses
+   to zero, while single-line mottos stay single-line without trailing blank space. */
 .motto-rotator {
-  display: grid;
-}
-.motto-rotator > * {
-  grid-area: 1 / 1;
-}
-.motto-ghost {
-  visibility: hidden;
-  pointer-events: none;
-  padding-right: 0.5em;
+  min-height: 1.375em;
 }
 .motto-caret {
   display: inline-block;

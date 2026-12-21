@@ -1,5 +1,5 @@
-// Rotating mottos: typewriter in, hold 5s, erase, next. Reads mottos from the ghost spans
-// rendered by templates/_motto.html (text only, no innerHTML).
+// Rotating mottos: randomized shuffle, typewriter in, hold 5s, erase, next.
+// Reads mottos from hidden spans rendered by templates/_motto.html (text only, no innerHTML).
 (() => {
   const TYPE_MS = 72;
   const PUNCT_PAUSE_MS = 180;
@@ -10,22 +10,45 @@
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+  function shuffled(items, avoidFirst) {
+    const arr = items.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    if (arr.length > 1 && avoidFirst !== undefined && arr[0] === avoidFirst) {
+      const swapIdx = 1 + Math.floor(Math.random() * (arr.length - 1));
+      [arr[0], arr[swapIdx]] = [arr[swapIdx], arr[0]];
+    }
+    return arr;
+  }
+
   function init(root) {
     const textEl = root.querySelector(".motto-text");
-    const mottos = Array.from(root.querySelectorAll(".motto-ghost"))
+    const mottos = Array.from(root.querySelectorAll(".motto-item, .motto-ghost"))
       .map((el) => el.textContent.trim())
       .filter(Boolean);
     if (!textEl || mottos.length === 0) return;
 
     const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let queue = shuffled(mottos);
     let idx = 0;
 
+    function nextMotto() {
+      const current = queue[idx];
+      idx += 1;
+      if (idx >= queue.length) {
+        queue = shuffled(mottos, current);
+        idx = 0;
+      }
+      return current;
+    }
+
     if (reduceMotion) {
-      textEl.textContent = mottos[0];
+      textEl.textContent = nextMotto();
       if (mottos.length > 1) {
         setInterval(() => {
-          idx = (idx + 1) % mottos.length;
-          textEl.textContent = mottos[idx];
+          textEl.textContent = nextMotto();
         }, HOLD_MS);
       }
       return;
@@ -51,14 +74,14 @@
 
     (async () => {
       for (;;) {
+        const motto = nextMotto();
         root.classList.add("is-typing");
-        await typeIn(mottos[idx]);
+        await typeIn(motto);
         root.classList.remove("is-typing");
         if (mottos.length === 1) return;
         await sleep(HOLD_MS);
         root.classList.add("is-typing");
         await eraseOut();
-        idx = (idx + 1) % mottos.length;
         await sleep(GAP_MS);
       }
     })();
