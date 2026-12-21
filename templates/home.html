@@ -311,7 +311,7 @@
             </button>
             <button type="button" data-cat="tech" class="cat-tab-btn px-3.5 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5">
               <span class="w-1.5 h-1.5 rounded-full bg-[#2b7f95]"></span>
-              <span>后端深潜</span>
+              <span>技术日常</span>
               <span class="font-mono-code text-[11px] text-slate-400">{{ tech_count }}</span>
             </button>
             <button type="button" data-cat="essay" class="cat-tab-btn px-3.5 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5">
@@ -359,7 +359,7 @@
                 <div class="flex flex-wrap items-center gap-2 text-[11.5px] font-mono-code mb-2.5">
                   <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-600/10 text-[#1b6e84] border border-cyan-600/20 font-semibold">
                     <span class="w-1.5 h-1.5 rounded-full bg-[#2b7f95]"></span>
-                    SYSTEMS{% if post.is_pinned %} · 置顶深潜{% endif %}
+                    技术日常{% if post.is_pinned %} · 置顶{% endif %}
                   </span>
                   <span class="text-slate-400">{{ post.display_date }}</span>
                   <span class="text-slate-300">·</span>
