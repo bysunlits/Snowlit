@@ -402,7 +402,7 @@
 
     if (filterArg) {
       const f = normalizePath(filterArg);
-      if (f === "tech" || f === "essay") {
+      if (f === "tech" || f === "essay" || (f === "private" && authState.isOwner)) {
         posts = posts.filter((p) => p.category === f);
       } else if (f !== "" && f !== "posts") {
         appendLine(`ls: cannot access '${filterArg}': No such file or directory`, "term-line-err");
@@ -419,10 +419,13 @@
       appendLine(`total ${posts.length}`, "term-line-sys");
       posts.forEach((p) => {
         const mins = `${p.reading_minutes}m`.padStart(4, " ");
-        appendLine(`${p.display_date}  ${mins}  ${p.category.padEnd(5, " ")}  ${p.slug}  ${p.title}  ${tagsText(p)}`);
+        appendLine(`${p.display_date}  ${mins}  ${p.category.padEnd(7, " ")}  ${p.slug}  ${p.title}  ${tagsText(p)}`);
       });
     } else {
-      posts.forEach((p) => appendLine(p.slug, p.category === "essay" ? "term-line-warn" : "term-line-info"));
+      posts.forEach((p) => appendLine(
+        p.slug,
+        p.category === "private" ? "term-line-sys" : (p.category === "essay" ? "term-line-warn" : "term-line-info")
+      ));
     }
   });
 
@@ -537,7 +540,11 @@
 
     const profile = (site && site.profile) || {};
     const tech = posts.filter((p) => p.category === "tech").length;
-    const essay = posts.length - tech;
+    const essay = posts.filter((p) => p.category === "essay").length;
+    const priv = posts.filter((p) => p.category === "private").length;
+    const postsSummary = authState.isOwner
+      ? `${posts.length} (tech ${tech} / essay ${essay} / private ${priv})`
+      : `${posts.length} (tech ${tech} / essay ${essay})`;
     const user = authState.isOwner ? authState.login : "guest";
     const art = [
       "     *   .   *     ",
@@ -555,7 +562,7 @@
       `Host: ${[profile.name, profile.handle].filter(Boolean).join(" ") || "Snowlit"}`,
       "OS: Snowlit Linux 6.18.0-snow",
       "Shell: snowlit-term 0.2",
-      `Posts: ${posts.length} (tech ${tech} / essay ${essay})`,
+      `Posts: ${postsSummary}`,
       `Repos: ${site && site.projects ? site.projects.length : 0}`,
       `Stack: ${site && site.stack ? site.stack.slice(0, 6).join(", ") : "-"}`
     ];
@@ -647,7 +654,7 @@
       if (cmd === "cd" || cmd === "open") candidates.push("about");
       if (cmd === "open") candidates.push("rss");
     } else if (cmd === "ls") {
-      candidates = ["tech", "essay", "-l"];
+      candidates = authState.isOwner ? ["tech", "essay", "private", "-l"] : ["tech", "essay", "-l"];
     } else {
       return;
     }

@@ -51,8 +51,8 @@ async fn render_studio_page(
 
     let featured_slug = posts
         .iter()
-        .find(|p| p.status == "published" && p.is_pinned)
-        .or_else(|| posts.iter().find(|p| p.status == "published"))
+        .find(|p| p.status == "published" && !p.is_private && p.is_pinned)
+        .or_else(|| posts.iter().find(|p| p.status == "published" && !p.is_private))
         .map(|p| p.slug.clone())
         .unwrap_or_default();
 
@@ -94,7 +94,7 @@ pub async fn studio_site(
         return Ok(Redirect::to("/?auth=required").into_response());
     };
 
-    let posts = db::list_published_posts(&state.db).await?;
+    let posts = db::list_published_posts(&state.db, false).await?;
     let featured_slug = posts
         .iter()
         .find(|p| p.is_pinned)

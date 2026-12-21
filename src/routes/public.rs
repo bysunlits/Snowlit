@@ -1,6 +1,6 @@
 use axum::{
     extract::{Path, Query, State},
-    http::{header, HeaderValue, StatusCode},
+    http::{header, HeaderMap, HeaderValue, StatusCode},
     response::{IntoResponse, Response},
     Json,
 };
@@ -8,6 +8,7 @@ use serde::Deserialize;
 use serde_json::json;
 
 use crate::{
+    auth::resolve_owner_session,
     db,
     error::{AppError, AppResult},
     github,
@@ -17,12 +18,12 @@ use crate::{
     templates::{AboutTemplate, HomeTemplate, HtmlTemplate, PostDetailTemplate},
 };
 
-/// Footer/nav helper slugs: (featured_slug, latest_essay_slug)
+/// Footer/nav helper slugs: (featured_slug, latest_essay_slug), always from public posts.
 fn nav_slugs(posts: &[PostView]) -> (String, String) {
     let featured = posts
         .iter()
-        .find(|p| p.is_pinned)
-        .or_else(|| posts.first())
+        .find(|p| !p.is_private && p.is_pinned)
+        .or_else(|| posts.iter().find(|p| !p.is_private))
         .map(|p| p.slug.clone())
         .unwrap_or_default();
     let essay = posts
@@ -31,6 +32,17 @@ fn nav_slugs(posts: &[PostView]) -> (String, String) {
         .map(|p| p.slug.clone())
         .unwrap_or_else(|| featured.clone());
     (featured, essay)
+}
+
+fn mark_owner_no_store(resp: &mut Response, is_owner: bool) {
+    resp.headers_mut()
+        .insert(header::VARY, HeaderValue::from_static("Cookie"));
+    if is_owner {
+        resp.headers_mut().insert(
+            header::CACHE_CONTROL,
+            HeaderValue::from_static("private, no-store"),
+        );
+    }
 }
 
 #[derive(Debug, Deserialize)]
@@ -43,11 +55,20 @@ pub struct SearchQuery {
     pub tag: Option<String>,
 }
 
-pub async fn home_page(State(state): State<AppState>) -> AppResult<impl IntoResponse> {
-    let posts = db::list_published_posts(&state.db).await?;
+pub async fn home_page(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> AppResult<Response> {
+    let is_owner = resolve_owner_session(&headers, &state).await.is_some();
+    let posts = db::list_published_posts(&state.db, is_owner).await?;
     let total_count = posts.len();
     let tech_count = posts.iter().filter(|p| p.category == "tech").count();
     let essay_count = posts.iter().filter(|p| p.category == "essay").count();
+    let private_count = if is_owner {
+        posts.iter().filter(|p| p.category == "private").count()
+    } else {
+        0
+    };
     let (featured_slug, latest_essay_slug) = nav_slugs(&posts);
 
     let heatmap = if state.config.owner_github_login.trim().is_empty() {
@@ -73,7 +94,7 @@ pub async fn home_page(State(state): State<AppState>) -> AppResult<impl IntoResp
         .next()
         .cloned();
 
-    Ok(HtmlTemplate(HomeTemplate {
+    let mut resp = HtmlTemplate(HomeTemplate {
         page_title: brand.home_title(),
         brand,
         active_nav: "hero".into(),
@@ -83,6 +104,8 @@ pub async fn home_page(State(state): State<AppState>) -> AppResult<impl IntoResp
         total_count,
         tech_count,
         essay_count,
+        private_count,
+        is_owner,
         featured_slug,
         latest_essay_slug,
         owner_login: state.config.owner_github_login.clone(),
@@ -91,11 +114,14 @@ pub async fn home_page(State(state): State<AppState>) -> AppResult<impl IntoResp
         stack_focus,
         profile: settings.profile,
         projects: settings.projects,
-    }))
+    })
+    .into_response();
+    mark_owner_no_store(&mut resp, is_owner);
+    Ok(resp)
 }
 
 pub async fn about_page(State(state): State<AppState>) -> AppResult<impl IntoResponse> {
-    let posts = db::list_published_posts(&state.db).await?;
+    let posts = db::list_published_posts(&state.db, false).await?;
     let (featured_slug, latest_essay_slug) = nav_slugs(&posts);
     let settings = site::load(&state.db).await?;
     let brand = site::Brand::from_profile(&settings.profile);
@@ -115,8 +141,12 @@ pub async fn about_page(State(state): State<AppState>) -> AppResult<impl IntoRes
 }
 
 /// Lightweight published post index for the terminal (`ls`, `cat`, `cd`, `tags`, tab completion).
-pub async fn posts_index_api(State(state): State<AppState>) -> AppResult<impl IntoResponse> {
-    let posts = db::list_published_posts(&state.db).await?;
+pub async fn posts_index_api(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> AppResult<Response> {
+    let is_owner = resolve_owner_session(&headers, &state).await.is_some();
+    let posts = db::list_published_posts(&state.db, is_owner).await?;
     let items: Vec<_> = posts
         .into_iter()
         .map(|p| {
@@ -133,7 +163,9 @@ pub async fn posts_index_api(State(state): State<AppState>) -> AppResult<impl In
             })
         })
         .collect();
-    Ok(Json(json!({ "items": items })))
+    let mut resp = Json(json!({ "items": items })).into_response();
+    mark_owner_no_store(&mut resp, is_owner);
+    Ok(resp)
 }
 
 /// Public site profile summary for the terminal `neofetch` command.
@@ -148,20 +180,23 @@ pub async fn site_summary_api(State(state): State<AppState>) -> AppResult<impl I
 
 pub async fn post_detail_page(
     State(state): State<AppState>,
+    headers: HeaderMap,
     Path(slug): Path<String>,
-) -> AppResult<impl IntoResponse> {
-    let post = db::get_published_post_by_slug(&state.db, &slug)
+) -> AppResult<Response> {
+    let is_owner = resolve_owner_session(&headers, &state).await.is_some();
+    let post = db::get_published_post_by_slug(&state.db, &slug, is_owner)
         .await?
         .ok_or(AppError::NotFound)?;
 
-    let (prev_post, next_post) = db::get_post_neighbors(&state.db, &slug).await?;
-    let all_posts = db::list_published_posts(&state.db).await?;
+    let (prev_post, next_post) = db::get_post_neighbors(&state.db, &slug, is_owner).await?;
+    let all_posts = db::list_published_posts(&state.db, false).await?;
     let (featured_slug, latest_essay_slug) = nav_slugs(&all_posts);
     let brand = site::brand(&state.db).await?;
 
     let giscus_theme_url = format!("{}/styles/giscus-snow.css", state.config.base_url);
+    let giscus_enabled = !post.is_private && state.config.giscus.is_enabled();
 
-    Ok(HtmlTemplate(PostDetailTemplate {
+    let mut resp = HtmlTemplate(PostDetailTemplate {
         page_title: brand.page_title(&post.title),
         brand,
         active_nav: "detail".into(),
@@ -169,33 +204,43 @@ pub async fn post_detail_page(
         post,
         prev_post,
         next_post,
-        giscus_enabled: state.config.giscus.is_enabled(),
+        giscus_enabled,
         giscus: state.config.giscus.clone(),
         giscus_theme_url,
         featured_slug,
         latest_essay_slug,
-    }))
+    })
+    .into_response();
+    mark_owner_no_store(&mut resp, is_owner);
+    Ok(resp)
 }
 
 pub async fn search_api(
     State(state): State<AppState>,
+    headers: HeaderMap,
     Query(params): Query<SearchQuery>,
-) -> AppResult<impl IntoResponse> {
+) -> AppResult<Response> {
+    let is_owner = resolve_owner_session(&headers, &state).await.is_some();
     let hits = db::search_published_posts(
         &state.db,
         &params.q,
         params.cat.as_deref(),
         params.tag.as_deref(),
+        is_owner,
     )
     .await?;
-    Ok(Json(json!({ "items": hits })))
+    let mut resp = Json(json!({ "items": hits })).into_response();
+    mark_owner_no_store(&mut resp, is_owner);
+    Ok(resp)
 }
 
 pub async fn resonance_api(
     State(state): State<AppState>,
+    headers: HeaderMap,
     Path(slug): Path<String>,
 ) -> AppResult<impl IntoResponse> {
-    let count = db::increment_resonance(&state.db, &slug).await?;
+    let is_owner = resolve_owner_session(&headers, &state).await.is_some();
+    let count = db::increment_resonance(&state.db, &slug, is_owner).await?;
     Ok(Json(json!({ "slug": slug, "resonance_count": count })))
 }
 
@@ -219,7 +264,7 @@ pub async fn giscus_theme_css() -> Response {
 }
 
 pub async fn rss_feed(State(state): State<AppState>) -> AppResult<Response> {
-    let posts = db::list_published_posts(&state.db).await?;
+    let posts = db::list_published_posts(&state.db, false).await?;
     let settings = site::load(&state.db).await?;
     let brand = site::Brand::from_profile(&settings.profile);
     let channel_title = brand.home_title();

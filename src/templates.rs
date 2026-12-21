@@ -45,6 +45,8 @@ pub struct HomeTemplate {
     pub total_count: usize,
     pub tech_count: usize,
     pub essay_count: usize,
+    pub private_count: usize,
+    pub is_owner: bool,
     pub featured_slug: String,
     pub latest_essay_slug: String,
     pub owner_login: String,

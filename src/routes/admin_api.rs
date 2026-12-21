@@ -61,8 +61,12 @@ fn validate_post_payload(p: UpsertPostPayload) -> AppResult<UpsertPostInput> {
         return Err(AppError::BadRequest("文章正文不能为空".into()));
     }
     let category = match p.category.as_str() {
-        "tech" | "essay" => p.category,
-        _ => return Err(AppError::BadRequest("分类必须是 tech 或 essay".into())),
+        "tech" | "essay" | "private" => p.category,
+        _ => {
+            return Err(AppError::BadRequest(
+                "分类必须是 tech、essay 或 private".into(),
+            ))
+        }
     };
     let status = match p.status.as_str() {
         "draft" | "published" => p.status,

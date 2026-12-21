@@ -57,7 +57,7 @@
                 <div class="text-xs font-semibold text-slate-800 line-clamp-1">{{ p.title }}</div>
               </a>
               <div class="mt-1.5 flex items-center justify-between text-[10.5px] font-mono-code text-slate-400">
-                <span>{% if p.is_essay %}随笔{% else %}技术{% endif %}</span>
+                <span>{% if p.is_private %}树洞{% else if p.is_essay %}随笔{% else %}技术{% endif %}</span>
                 <div class="flex items-center gap-2">
                   {% if p.status == "published" %}
                   <a href="/posts/{{ p.slug }}" target="_blank" class="hover:text-[#2b7f95]">查看</a>
@@ -90,6 +90,7 @@
               <select id="studioCategory" class="w-full px-3 py-2 rounded-xl text-xs bg-white/80 border border-slate-200/80 text-slate-800 focus:outline-none">
                 <option value="tech">技术日常 (tech)</option>
                 <option value="essay">生活随笔 (essay)</option>
+                <option value="private">私人树洞 (private · 仅自己可见)</option>
               </select>
             </div>
             <div class="md:col-span-6">

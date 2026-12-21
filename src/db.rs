@@ -130,14 +130,20 @@ pub fn greet(name: &str) -> String {
     Ok(())
 }
 
-pub async fn list_published_posts(db: &SqlitePool) -> AppResult<Vec<PostView>> {
-    let rows = sqlx::query_as::<_, PostRow>(
+pub async fn list_published_posts(
+    db: &SqlitePool,
+    include_private: bool,
+) -> AppResult<Vec<PostView>> {
+    let sql = if include_private {
         "SELECT * FROM posts
          WHERE status = 'published'
-         ORDER BY is_pinned DESC, published_at DESC, id DESC",
-    )
-    .fetch_all(db)
-    .await?;
+         ORDER BY is_pinned DESC, published_at DESC, id DESC"
+    } else {
+        "SELECT * FROM posts
+         WHERE status = 'published' AND category != 'private'
+         ORDER BY is_pinned DESC, published_at DESC, id DESC"
+    };
+    let rows = sqlx::query_as::<_, PostRow>(sql).fetch_all(db).await?;
     Ok(rows.into_iter().map(PostView::from).collect())
 }
 
@@ -151,13 +157,20 @@ pub async fn list_all_posts_admin(db: &SqlitePool) -> AppResult<Vec<PostView>> {
     Ok(rows.into_iter().map(PostView::from).collect())
 }
 
-pub async fn get_published_post_by_slug(db: &SqlitePool, slug: &str) -> AppResult<Option<PostView>> {
-    let row = sqlx::query_as::<_, PostRow>(
-        "SELECT * FROM posts WHERE slug = ? AND status = 'published'",
-    )
-    .bind(slug)
-    .fetch_optional(db)
-    .await?;
+pub async fn get_published_post_by_slug(
+    db: &SqlitePool,
+    slug: &str,
+    include_private: bool,
+) -> AppResult<Option<PostView>> {
+    let sql = if include_private {
+        "SELECT * FROM posts WHERE slug = ? AND status = 'published'"
+    } else {
+        "SELECT * FROM posts WHERE slug = ? AND status = 'published' AND category != 'private'"
+    };
+    let row = sqlx::query_as::<_, PostRow>(sql)
+        .bind(slug)
+        .fetch_optional(db)
+        .await?;
     Ok(row.map(PostView::from))
 }
 
@@ -172,14 +185,20 @@ pub async fn get_post_by_id(db: &SqlitePool, id: i64) -> AppResult<Option<PostVi
 pub async fn get_post_neighbors(
     db: &SqlitePool,
     current_slug: &str,
+    include_private: bool,
 ) -> AppResult<(Option<PostNeighbor>, Option<PostNeighbor>)> {
-    let rows = sqlx::query_as::<_, (String, String, String)>(
+    let sql = if include_private {
         "SELECT slug, title, category FROM posts
          WHERE status = 'published'
-         ORDER BY is_pinned DESC, published_at DESC, id DESC",
-    )
-    .fetch_all(db)
-    .await?;
+         ORDER BY is_pinned DESC, published_at DESC, id DESC"
+    } else {
+        "SELECT slug, title, category FROM posts
+         WHERE status = 'published' AND category != 'private'
+         ORDER BY is_pinned DESC, published_at DESC, id DESC"
+    };
+    let rows = sqlx::query_as::<_, (String, String, String)>(sql)
+        .fetch_all(db)
+        .await?;
 
     let pos = rows.iter().position(|(s, _, _)| s == current_slug);
     let Some(idx) = pos else {
@@ -211,15 +230,24 @@ pub async fn get_post_neighbors(
     Ok((prev, next))
 }
 
-pub async fn increment_resonance(db: &SqlitePool, slug: &str) -> AppResult<i64> {
-    let row = sqlx::query_as::<_, (i64,)>(
+pub async fn increment_resonance(
+    db: &SqlitePool,
+    slug: &str,
+    include_private: bool,
+) -> AppResult<i64> {
+    let sql = if include_private {
         "UPDATE posts SET resonance_count = resonance_count + 1
          WHERE slug = ? AND status = 'published'
-         RETURNING resonance_count",
-    )
-    .bind(slug)
-    .fetch_one(db)
-    .await?;
+         RETURNING resonance_count"
+    } else {
+        "UPDATE posts SET resonance_count = resonance_count + 1
+         WHERE slug = ? AND status = 'published' AND category != 'private'
+         RETURNING resonance_count"
+    };
+    let row = sqlx::query_as::<_, (i64,)>(sql)
+        .bind(slug)
+        .fetch_one(db)
+        .await?;
     Ok(row.0)
 }
 
@@ -228,6 +256,7 @@ pub async fn search_published_posts(
     query: &str,
     category: Option<&str>,
     tag: Option<&str>,
+    include_private: bool,
 ) -> AppResult<Vec<SearchHit>> {
     let q = query.trim();
     let rows: Vec<PostRow> = if q.is_empty() {
@@ -294,6 +323,9 @@ pub async fn search_published_posts(
         .into_iter()
         .map(PostView::from)
         .filter(|p| {
+            if !include_private && p.is_private {
+                return false;
+            }
             if let Some(c) = cat_filter {
                 if p.category != c {
                     return false;

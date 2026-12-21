@@ -474,6 +474,181 @@ mod integration_tests {
         assert!(about.contains("雪友") && about.contains("https://friend.example"));
         assert!(!about.contains("坏链接"));
 
+        // 7c. Owner-only "private" (私人树洞) post: visible ONLY to authenticated owner, hidden everywhere else
+        let res = restarted_app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/admin/posts")
+                    .header(header::COOKIE, &cookie_hdr)
+                    .header("x-csrf-token", &csrf_token)
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(
+                        r#"{"slug":"secret-hollow","title":"凌晨三点的树洞","summary":"仅自己可见的碎碎念","category":"private","tags":["树洞"],"content_md":"悄悄记下一句 secret-token-999","status":"published"}"#,
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(res.status(), StatusCode::CREATED);
+
+        // Guest: cannot see private post on /, /posts/secret-hollow (404), /api/posts, /api/search, /feed.xml, or /resonance
+        let guest_home = String::from_utf8(
+            axum::body::to_bytes(
+                restarted_app
+                    .clone()
+                    .oneshot(Request::builder().uri("/").body(Body::empty()).unwrap())
+                    .await
+                    .unwrap()
+                    .into_body(),
+                usize::MAX,
+            )
+            .await
+            .unwrap()
+            .to_vec(),
+        )
+        .unwrap();
+        assert!(!guest_home.contains("secret-hollow"));
+        assert!(!guest_home.contains("私人树洞"));
+
+        let res = restarted_app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/posts/secret-hollow")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(res.status(), StatusCode::NOT_FOUND);
+
+        let guest_api = String::from_utf8(
+            axum::body::to_bytes(
+                restarted_app
+                    .clone()
+                    .oneshot(Request::builder().uri("/api/posts").body(Body::empty()).unwrap())
+                    .await
+                    .unwrap()
+                    .into_body(),
+                usize::MAX,
+            )
+            .await
+            .unwrap()
+            .to_vec(),
+        )
+        .unwrap();
+        assert!(!guest_api.contains("secret-hollow"));
+
+        let guest_search = String::from_utf8(
+            axum::body::to_bytes(
+                restarted_app
+                    .clone()
+                    .oneshot(
+                        Request::builder()
+                            .uri("/api/search?q=secret-token-999")
+                            .body(Body::empty())
+                            .unwrap(),
+                    )
+                    .await
+                    .unwrap()
+                    .into_body(),
+                usize::MAX,
+            )
+            .await
+            .unwrap()
+            .to_vec(),
+        )
+        .unwrap();
+        assert!(!guest_search.contains("secret-hollow"));
+
+        let guest_rss = String::from_utf8(
+            axum::body::to_bytes(
+                restarted_app
+                    .clone()
+                    .oneshot(Request::builder().uri("/feed.xml").body(Body::empty()).unwrap())
+                    .await
+                    .unwrap()
+                    .into_body(),
+                usize::MAX,
+            )
+            .await
+            .unwrap()
+            .to_vec(),
+        )
+        .unwrap();
+        assert!(!guest_rss.contains("secret-hollow"));
+
+        // Owner: sees private tab + post on /, 200 on /posts/secret-hollow (with Giscus disabled), and in /api/posts & /api/search
+        let owner_home = String::from_utf8(
+            axum::body::to_bytes(
+                restarted_app
+                    .clone()
+                    .oneshot(
+                        Request::builder()
+                            .uri("/")
+                            .header(header::COOKIE, &cookie_hdr)
+                            .body(Body::empty())
+                            .unwrap(),
+                    )
+                    .await
+                    .unwrap()
+                    .into_body(),
+                usize::MAX,
+            )
+            .await
+            .unwrap()
+            .to_vec(),
+        )
+        .unwrap();
+        assert!(owner_home.contains("secret-hollow") && owner_home.contains("私人树洞"));
+
+        let owner_detail_res = restarted_app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/posts/secret-hollow")
+                    .header(header::COOKIE, &cookie_hdr)
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(owner_detail_res.status(), StatusCode::OK);
+        let owner_detail = String::from_utf8(
+            axum::body::to_bytes(owner_detail_res.into_body(), usize::MAX)
+                .await
+                .unwrap()
+                .to_vec(),
+        )
+        .unwrap();
+        assert!(owner_detail.contains("凌晨三点的树洞"));
+        assert!(!owner_detail.contains("giscus.app/client.js"));
+
+        let owner_search = String::from_utf8(
+            axum::body::to_bytes(
+                restarted_app
+                    .clone()
+                    .oneshot(
+                        Request::builder()
+                            .uri("/api/search?q=secret-token-999")
+                            .header(header::COOKIE, &cookie_hdr)
+                            .body(Body::empty())
+                            .unwrap(),
+                    )
+                    .await
+                    .unwrap()
+                    .into_body(),
+                usize::MAX,
+            )
+            .await
+            .unwrap()
+            .to_vec(),
+        )
+        .unwrap();
+        assert!(owner_search.contains("secret-hollow"));
+
         // 8. Logout revokes disk session -> subsequent write fails with 401
         let res = restarted_app
             .clone()

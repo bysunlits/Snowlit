@@ -33,9 +33,9 @@
 
   function syncCategoryExtras() {
     if (!els.category) return;
-    const isEssay = els.category.value === "essay";
-    if (els.techExtras) els.techExtras.classList.toggle("hidden", isEssay);
-    if (els.essayExtras) els.essayExtras.classList.toggle("hidden", !isEssay);
+    const isNarrative = els.category.value === "essay" || els.category.value === "private";
+    if (els.techExtras) els.techExtras.classList.toggle("hidden", isNarrative);
+    if (els.essayExtras) els.essayExtras.classList.toggle("hidden", !isNarrative);
   }
 
   function hydrateEditingPost() {

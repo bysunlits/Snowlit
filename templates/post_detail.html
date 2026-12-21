@@ -57,6 +57,11 @@
                 <span class="w-1.5 h-1.5 rounded-full bg-[#e59352]"></span>
                 生活随笔 · ESSAY
               </span>
+              {% else if post.is_private %}
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-violet-500/12 text-[#5f4db0] border border-violet-500/25 font-medium">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#7c6cc4]"></span>
+                私人树洞 · 仅自己可见
+              </span>
               {% else %}
               <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-600/10 text-[#1b6e84] border border-cyan-600/20 font-medium">
                 <span class="w-1.5 h-1.5 rounded-full bg-[#2b7f95]"></span>
@@ -73,7 +78,7 @@
               {% endfor %}
             </div>
 
-            <h1 class="{% if post.is_essay %}font-serif-editorial {% endif %}text-2xl sm:text-[32px] font-bold tracking-tight text-slate-900 leading-[1.32] mb-3.5">
+            <h1 class="{% if post.is_essay || post.is_private %}font-serif-editorial {% endif %}text-2xl sm:text-[32px] font-bold tracking-tight text-slate-900 leading-[1.32] mb-3.5">
               {{ post.title }}
             </h1>
             {% if !post.summary.is_empty() %}
@@ -103,7 +108,8 @@
               </button>
             </div>
 
-            <!-- Giscus GitHub-OAuth Comments -->
+            <!-- Giscus GitHub-OAuth Comments (always disabled for owner-only private posts) -->
+            {% if !post.is_private %}
             <section id="commentsSection" class="mb-9 pt-2">
               <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center gap-2">
@@ -143,6 +149,7 @@
               </div>
               {% endif %}
             </section>
+            {% endif %}
 
             <!-- Prev / Next Navigation -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">

@@ -51,10 +51,16 @@
       left.append(title, meta);
 
       const badge = document.createElement("span");
-      badge.className = item.category === "essay"
-        ? "shrink-0 text-[10px] font-mono-code px-2 py-0.5 rounded-full bg-amber-500/12 text-[#b35f22]"
-        : "shrink-0 text-[10px] font-mono-code px-2 py-0.5 rounded-full bg-cyan-600/10 text-[#1b6e84]";
-      badge.textContent = item.category === "essay" ? "随笔" : "技术";
+      if (item.category === "private") {
+        badge.className = "shrink-0 text-[10px] font-mono-code px-2 py-0.5 rounded-full bg-violet-500/12 text-[#5f4db0]";
+        badge.textContent = "树洞";
+      } else if (item.category === "essay") {
+        badge.className = "shrink-0 text-[10px] font-mono-code px-2 py-0.5 rounded-full bg-amber-500/12 text-[#b35f22]";
+        badge.textContent = "随笔";
+      } else {
+        badge.className = "shrink-0 text-[10px] font-mono-code px-2 py-0.5 rounded-full bg-cyan-600/10 text-[#1b6e84]";
+        badge.textContent = "技术";
+      }
 
       a.append(left, badge);
       list.appendChild(a);
