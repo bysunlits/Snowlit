@@ -125,8 +125,22 @@
     </div>
   </div>
 
+  <!-- Floating Liquid Glass Terminal Trigger -->
+  <button
+    id="openTerminalFabBtn"
+    type="button"
+    title="打开终端 (Alt+L)"
+    aria-label="打开终端 (Alt+L)"
+    class="liquid-glass liquid-glass-interactive glass-lift fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-40 h-11 w-11 rounded-full flex items-center justify-center text-[#2b7f95] hover:text-[#1b5e73] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3b97ad]/50 cursor-pointer"
+  >
+    <svg class="relative z-10 w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="4 17 10 11 4 5"></polyline>
+      <line x1="12" y1="19" x2="20" y2="19"></line>
+    </svg>
+  </button>
+
   <!-- Tactile Liquid Glass Toast Notification -->
-  <div id="glassToast" class="fixed bottom-6 right-6 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+  <div id="glassToast" class="fixed bottom-20 right-5 sm:right-6 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
     <div class="liquid-glass rounded-full px-4 py-2 text-xs font-medium text-slate-800 shadow-lg flex items-center gap-2" style="background: rgba(255,255,255,0.90);">
       <span class="w-2 h-2 rounded-full bg-[#2b7f95]"></span>
       <span id="glassToastMsg"></span>

@@ -707,6 +707,10 @@
   });
 
   document.addEventListener("DOMContentLoaded", async () => {
+    const fabBtn = document.getElementById("openTerminalFabBtn");
+    if (fabBtn) {
+      fabBtn.addEventListener("click", () => toggleTerminal());
+    }
     await refreshSession();
     handleOAuthCallbackFeedback();
   });
