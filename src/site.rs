@@ -48,6 +48,20 @@ pub struct Brand {
     pub handle: String,
     pub tagline: String,
     pub year: i32,
+    /// Optional custom site icon URL (auto-detected from `static/img/site-icon.{svg,png,webp}`).
+    /// Empty uses the built-in snowflake icon & `/static/img/favicon.svg`.
+    pub icon_url: String,
+}
+
+fn detect_site_icon() -> String {
+    let base = std::path::Path::new("static/img");
+    for ext in ["svg", "png", "webp"] {
+        let name = format!("site-icon.{ext}");
+        if base.join(&name).exists() {
+            return format!("/static/img/{name}");
+        }
+    }
+    String::new()
 }
 
 impl Brand {
@@ -59,6 +73,7 @@ impl Brand {
             handle: p.handle.trim().to_string(),
             tagline: p.tagline.trim().to_string(),
             year: Utc::now().year(),
+            icon_url: detect_site_icon(),
         }
     }
 

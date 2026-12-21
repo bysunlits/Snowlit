@@ -6,3 +6,4 @@
 *.db-wal
 node_modules/
 static/css/app.css.map
+static/img/site-icon.*
