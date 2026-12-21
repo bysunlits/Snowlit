@@ -6,6 +6,16 @@ A snow-lit, liquid-glass personal blog engine compiled into a **single Rust bina
 
 Everything personal — site name, handle, tagline, bio, rotating mottos, open-source projects, tech stack layers, About page, and friend links — is stored in SQLite and editable live from `/studio/site` with zero redeploys.
 
+## Preview
+
+### Hero
+
+![Snowlit homepage hero](docs/preview-hero.webp)
+
+### Bento & Writing Stream
+
+![Snowlit scrolled content view](docs/preview-content.webp)
+
 ## Features
 
 - **Pre-rendered Markdown at write time**: Server-side `pulldown-cmark` + `syntect` syntax highlighting, automatic TOC extraction, reading-time estimation, and `ammonia` XSS sanitization for sub-millisecond reads.
@@ -13,7 +23,7 @@ Everything personal — site name, handle, tagline, bio, rotating mottos, open-s
 - **Lazy conditional owner UI**: Visitors never download admin scripts or see edit buttons; `/static/js/owner-ui.js` is dynamically imported only after `GET /api/auth/me` verifies an active owner session.
 - **Writing Studio (`/studio`)**: Split-pane Markdown editor with live server-side Rust preview, draft/instant-publish workflow, and drag-and-drop / clipboard image uploads (auto-resized, re-encoded to strip EXIF, and deduplicated by SHA-256).
 - **Editable Site Settings (`/studio/site`)**: Manage your profile card, tagline, typewriter mottos, open-source repository list, layered tech stack inspector, Markdown About page, and friend links directly in the browser.
-- **Built-in Linux-style Terminal (`Alt+L` / `⌥+L`)**: Strictly `textContent`-based (XSS-safe) command palette with `ls [-l] [tech|essay]`, `cat <slug>`, `cd`/`open <slug|about|rss>`, `grep <keyword>`, `tags`, `tree`, `pwd`, `whoami`, `history`, `date`, `uname [-a]`, `neofetch`, `echo`, `clear`, `exit`, plus `Tab` completion and hidden owner commands (`/login`, `/logout`, `vim`, `edit`, `touch`, `new`). Extensible via `window.SnowlitTerminal.registerCommand(...)`.
+- **Built-in Linux-style Terminal (`Alt+L` / `⌥+L` or bottom-right button)**: Strictly `textContent`-based (XSS-safe) command palette with `ls [-l] [tech|essay]`, `cat <slug>`, `cd`/`open <slug|about|rss>`, `grep <keyword>`, `tags`, `tree`, `pwd`, `whoami`, `history`, `date`, `uname [-a]`, `neofetch`, `echo`, `clear`, `exit`, plus `Tab` completion and hidden owner commands (`/login`, `/logout`, `vim`, `edit`, `touch`, `new`). Extensible via `window.SnowlitTerminal.registerCommand(...)`.
 - **Full-Text Search & RSS**: Instant `⌘K` / `Ctrl+K` command palette powered by SQLite FTS5 (`/api/search`), and an auto-generated RSS 2.0 feed at `/feed.xml`.
 - **GitHub Contribution Heatmap**: Fetches real GitHub contributions (via GraphQL with an optional token, or public profile fallback) and caches them in SQLite every 6 hours.
 - **Giscus Comments**: Optional GitHub Discussions integration with a self-hosted liquid-glass theme served at `/styles/giscus-snow.css` (with CORS headers for `https://giscus.app`).
@@ -39,6 +49,7 @@ cp .env.example .env
 # 2. (Optional) Replace the default hero image (static/img/hero.jpg)
 chmod +x scripts/build_hero_images.sh
 ./scripts/build_hero_images.sh /path/to/your-lossless-hero.png
+# (Optional) Drop a custom site icon at static/img/site-icon.png (or .svg / .webp) to override the default snowflake icon
 
 # 3. (Optional) Rebuild Tailwind CSS if you modified templates/ or assets/css/input.css
 npx --yes tailwindcss@3.4.17 -i ./assets/css/input.css -o ./static/css/app.css --minify

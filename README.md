@@ -6,6 +6,16 @@
 
 所有个性化内容——站点名称、副名/ID、副标题、个人简介、打字机轮播格言、开源项目、分层技术栈、关于页面以及友链——均存储在 SQLite 中，可在 `/studio/site` 在线编辑并即时生效，无需重新编译或重新部署。
 
+## 效果预览
+
+### 首页首屏（Hero）
+
+![Snowlit 首页首屏](docs/preview-hero.webp)
+
+### 下滑内容区（Bento 卡片 & 文章流）
+
+![Snowlit 下滑内容区](docs/preview-content.webp)
+
 ## 核心特性
 
 - **写入时预渲染 Markdown**：服务端使用 `pulldown-cmark` + `syntect` 语法高亮、自动提取文章目录（TOC）与阅读时长，并经 `ammonia` 进行 XSS 清洗，实现亚毫秒级 SSR 读取。
@@ -13,7 +23,7 @@
 - **按需懒加载站长 UI**：访客不会下载任何后台脚本，也看不到任何编辑按钮；仅在 `GET /api/auth/me` 验证站长会话有效后，才动态导入 `/static/js/owner-ui.js`。
 - **分屏写作台（`/studio`）**：双栏 Markdown 编辑器，支持服务端 Rust 实时预览、草稿 / 秒发工作流，以及拖拽或粘贴上传图片（自动缩放、重编码去除 EXIF 元数据并按 SHA-256 去重）。
 - **可视化站点资料管理（`/studio/site`）**：在浏览器中直接维护个人名片、副标题、轮播格言、开源项目列表、分层技术栈、Markdown「关于」页面与友链。
-- **内置 Linux 风格终端（`Alt+L` / `⌥+L`）**：严格基于 `textContent` 渲染（防 XSS），支持 `ls [-l] [tech|essay]`、`cat <slug>`、`cd`/`open <slug|about|rss>`、`grep <keyword>`、`tags`、`tree`、`pwd`、`whoami`、`history`、`date`、`uname [-a]`、`neofetch`、`echo`、`clear`、`exit`、`Tab` 自动补全以及隐藏的站长命令（`/login`、`/logout`、`vim`、`edit`、`touch`、`new`）。支持通过 `window.SnowlitTerminal.registerCommand(...)` 扩展自定义命令。
+- **内置 Linux 风格终端（`Alt+L` / `⌥+L` 或右下角终端按钮）**：严格基于 `textContent` 渲染（防 XSS），支持 `ls [-l] [tech|essay]`、`cat <slug>`、`cd`/`open <slug|about|rss>`、`grep <keyword>`、`tags`、`tree`、`pwd`、`whoami`、`history`、`date`、`uname [-a]`、`neofetch`、`echo`、`clear`、`exit`、`Tab` 自动补全以及隐藏的站长命令（`/login`、`/logout`、`vim`、`edit`、`touch`、`new`）。支持通过 `window.SnowlitTerminal.registerCommand(...)` 扩展自定义命令。
 - **全文检索与 RSS**：基于 SQLite FTS5 的 `⌘K` / `Ctrl+K` 全局搜索面板（`/api/search`），并自动在 `/feed.xml` 生成 RSS 2.0 订阅源。
 - **GitHub 贡献热力图**：自动拉取真实 GitHub 贡献记录（支持配置 Token 使用 GraphQL API，或无 Token 回退至公开贡献页）并缓存至 SQLite，每 6 小时自动刷新。
 - **Giscus 评论集成**：可选接入 GitHub Discussions 评论系统，内置液态玻璃定制主题 `/styles/giscus-snow.css`（已自动携带 `https://giscus.app` CORS 响应头）。
@@ -39,6 +49,7 @@ cp .env.example .env
 # 2. （可选）替换默认首图（static/img/hero.jpg）并生成 AVIF/WebP 响应式变体
 chmod +x scripts/build_hero_images.sh
 ./scripts/build_hero_images.sh /path/to/your-lossless-hero.png
+# （可选）将自定义站点图标放到 static/img/site-icon.png（或 .svg / .webp）即可覆写默认雪花图标
 
 # 3. （可选）如果修改了 templates/ 或 assets/css/input.css，重新编译 Tailwind CSS
 npx --yes tailwindcss@3.4.17 -i ./assets/css/input.css -o ./static/css/app.css --minify
