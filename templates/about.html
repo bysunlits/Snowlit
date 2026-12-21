@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="pt-24 sm:pt-28 pb-24 px-4 sm:px-8">
+    <div class="max-w-6xl mx-auto">
+      <!-- Top Action Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <a
+          href="/"
+          class="glass-lift liquid-glass inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-[13px] font-medium text-slate-700 hover:text-slate-950"
+        >
+          <svg class="w-4 h-4 text-[#2b7f95]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 12H5M11 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>返回首页</span>
+        </a>
+
+        <!-- Lazy-loaded Conditional UI slot: "编辑关于页" (owner only) -->
+        <span data-owner-slot="about-edit" class="inline-flex items-center"></span>
+      </div>
+
+      <div class="grid grid-cols-1 {% if !about_toc.is_empty() %}lg:grid-cols-[minmax(0,1fr)_250px] {% endif %}gap-7 items-start">
+        <article id="detailArticleSheet" class="reading-sheet rounded-[28px] px-5 sm:px-11 py-8 sm:py-12 animate-rise{% if about_toc.is_empty() %} max-w-4xl w-full mx-auto{% endif %}">
+          <header class="pb-7 mb-8 border-b border-slate-200/75">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-mono-code mb-3.5">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-600/10 text-[#1b6e84] border border-cyan-600/20 font-medium">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#2b7f95]"></span>
+                关于 · ABOUT
+              </span>
+              {% if !profile.badge.is_empty() %}
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/80 border border-slate-200/70 text-slate-600">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#e59352]"></span>
+                {{ profile.badge }}
+              </span>
+              {% endif %}
+            </div>
+            <h1 class="text-2xl sm:text-[32px] font-bold tracking-tight text-slate-900 leading-[1.32] mb-3.5">
+              {{ profile.name }}{% if !profile.handle.is_empty() %} <span class="font-normal text-slate-400 text-xl sm:text-2xl ml-1">{{ profile.handle }}</span>{% endif %}
+            </h1>
+            <p class="text-sm sm:text-[15px] text-slate-600 leading-relaxed">{{ profile.bio }}</p>
+            {% include "_motto.html" %}
+          </header>
+
+          <div id="detailBody" class="prose-winter text-[15.5px] sm:text-[16.2px]">
+            {{ about_html|safe }}
+          </div>
+
+          {% if !friends.is_empty() %}
+          <section id="friends" class="mt-12 pt-8 border-t border-slate-200/80 scroll-mt-28">
+            <div class="flex items-center gap-2 mb-5">
+              <h2 class="text-[1.35rem] font-bold tracking-tight text-[#13202d]">友链</h2>
+              <span class="text-[11px] font-mono-code px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200/70">{{ friends.len() }}</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {% for friend in friends %}
+              <a href="{{ friend.url }}" target="_blank" rel="noopener noreferrer" class="liquid-glass liquid-glass-interactive glass-lift rounded-2xl p-4 flex items-center gap-3">
+                {% if !friend.avatar.is_empty() %}
+                <img src="{{ friend.avatar }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="relative z-10 w-10 h-10 rounded-full object-cover border border-white shadow-sm shrink-0" />
+                {% else %}
+                <span class="relative z-10 w-10 h-10 rounded-full bg-gradient-to-br from-white via-cyan-50 to-amber-50 border border-white shadow-sm shrink-0 flex items-center justify-center text-sm font-semibold text-[#2b7f95]">{{ friend.initial() }}</span>
+                {% endif %}
+                <div class="relative z-10 min-w-0">
+                  <div class="text-sm font-semibold text-slate-800 truncate">{{ friend.name }}</div>
+                  {% if !friend.description.is_empty() %}
+                  <div class="text-xs text-slate-500 truncate">{{ friend.description }}</div>
+                  {% endif %}
+                </div>
+              </a>
+              {% endfor %}
+            </div>
+          </section>
+          {% endif %}
+        </article>
+
+        {% if !about_toc.is_empty() %}
+        <aside class="hidden lg:block sticky top-24 space-y-4">
+          <div class="liquid-glass rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-medium text-slate-500">目录</span>
+              <span id="tocPercentBadge" class="text-[11px] font-mono-code text-[#2b7f95] font-medium">0%</span>
+            </div>
+            <nav id="desktopTocList" aria-label="关于页目录" class="space-y-1 text-[12.5px]">
+              {% for item in about_toc %}
+              <button
+                type="button"
+                data-toc-target="{{ item.id }}"
+                class="toc-link-btn w-full text-left px-2.5 py-1.5 rounded-lg transition-all flex items-center gap-2 {% if loop.first %}bg-cyan-600/10 text-[#1b6e84] font-medium{% else %}text-slate-600 hover:text-slate-900 hover:bg-white/60{% endif %}{% if item.level == 3 %} pl-5{% endif %}"
+              >
+                <span class="toc-dot w-1.5 h-1.5 rounded-full shrink-0 {% if loop.first %}bg-[#2b7f95]{% else %}bg-slate-300{% endif %}"></span>
+                <span class="truncate">{{ item.title }}</span>
+              </button>
+              {% endfor %}
+            </nav>
+          </div>
+        </aside>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="/static/js/detail.js" defer></script>
+{% endblock %}

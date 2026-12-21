@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="pt-24 sm:pt-28 pb-24 px-4 sm:px-8">
+    <div class="max-w-6xl mx-auto">
+      <!-- Top Action Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <a
+          href="/#writingSection"
+          class="glass-lift liquid-glass inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-[13px] font-medium text-slate-700 hover:text-slate-950"
+        >
+          <svg class="w-4 h-4 text-[#2b7f95]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 12H5M11 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>返回首页文章流</span>
+        </a>
+
+        <div class="flex items-center gap-2">
+          <!-- Lazy-loaded Conditional UI slot for editing THIS post -->
+          <span data-owner-slot="post-edit" data-post-id="{{ post.id }}" class="inline-flex items-center"></span>
+
+          <div class="liquid-glass rounded-full p-1 flex items-center gap-1 text-xs">
+            <button type="button" data-font="normal" class="font-size-btn px-2.5 py-1 rounded-full bg-white text-slate-900 font-medium shadow-sm transition-all">标准字号</button>
+            <button type="button" data-font="relaxed" class="font-size-btn px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition-all">舒朗长读</button>
+          </div>
+
+          <button id="mobileTocBtn" type="button" class="lg:hidden liquid-glass px-3 py-1.5 rounded-full text-xs font-medium text-slate-700">
+            目录 ▾
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Collapsible TOC Drawer -->
+      <div id="mobileTocDrawer" class="hidden lg:hidden liquid-glass rounded-2xl p-4 mb-5">
+        <div class="text-xs font-mono-code uppercase text-slate-400 mb-2">文章章节目录</div>
+        <nav id="mobileTocList" class="space-y-1.5 text-xs">
+          {% for item in post.toc %}
+          <button
+            type="button"
+            data-toc-target="{{ item.id }}"
+            class="toc-link-btn w-full text-left px-2.5 py-1.5 rounded-lg transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900 hover:bg-white/60"
+          >
+            <span class="toc-dot w-1.5 h-1.5 rounded-full shrink-0 bg-slate-300"></span>
+            <span class="truncate">{{ item.title }}</span>
+          </button>
+          {% endfor %}
+        </nav>
+      </div>
+
+      <!-- Main 2-Column Deep Reading Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_250px] gap-7 items-start">
+        <article id="detailArticleSheet" class="reading-sheet rounded-[28px] px-5 sm:px-11 py-8 sm:py-12 animate-rise">
+          <header class="pb-7 mb-8 border-b border-slate-200/75">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-mono-code mb-3.5">
+              {% if post.is_essay %}
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/12 text-[#b35f22] border border-amber-500/25 font-medium">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#e59352]"></span>
+                生活随笔 · ESSAY
+              </span>
+              {% else %}
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-600/10 text-[#1b6e84] border border-cyan-600/20 font-medium">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#2b7f95]"></span>
+                后端架构深潜 · BACKEND
+              </span>
+              {% endif %}
+              <span class="text-slate-400">{{ post.display_date }}</span>
+              <span>·</span>
+              <span class="text-slate-500">
+                {% if !post.weather.is_empty() %}{{ post.weather }}{% else %}{{ post.reading_minutes }} min read{% endif %}
+              </span>
+              {% for tag in post.tags %}
+              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200/70">#{{ tag }}</span>
+              {% endfor %}
+            </div>
+
+            <h1 class="{% if post.is_essay %}font-serif-editorial {% endif %}text-2xl sm:text-[32px] font-bold tracking-tight text-slate-900 leading-[1.32] mb-3.5">
+              {{ post.title }}
+            </h1>
+            {% if !post.summary.is_empty() %}
+            <p class="text-sm sm:text-[15px] text-slate-600 leading-relaxed">
+              {{ post.summary }}
+            </p>
+            {% endif %}
+          </header>
+
+          <div id="detailBody" class="prose-winter text-[15.5px] sm:text-[16.2px]">
+            {{ post.content_html|safe }}
+          </div>
+
+          <footer class="mt-12 pt-8 border-t border-slate-200/80">
+            <!-- Winter Resonance Counter -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-slate-50/80 border border-slate-200/60 mb-8">
+              <p class="text-xs sm:text-[13px] text-slate-600">雪落无声，感谢读到这里。</p>
+              <button
+                id="resonanceBtn"
+                type="button"
+                data-slug="{{ post.slug }}"
+                class="glass-lift shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium bg-white border border-slate-200/80 text-slate-800 shadow-sm hover:border-[#3b97ad]/50"
+              >
+                <span class="text-[#e59352]">✦</span>
+                <span>冬日共鸣</span>
+                <span id="resonanceCount" class="font-mono-code text-[#2b7f95] font-semibold">{{ post.resonance_count }}</span>
+              </button>
+            </div>
+
+            <!-- Giscus GitHub-OAuth Comments -->
+            <section id="commentsSection" class="mb-9 pt-2">
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                  <h3 class="text-base font-semibold text-slate-900">评论</h3>
+                  <span class="text-[11px] font-mono-code px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200/70">GitHub Discussions · Giscus</span>
+                </div>
+              </div>
+
+              {% if giscus_enabled %}
+              <div class="liquid-glass rounded-[22px] p-4 sm:p-6">
+                <div class="relative z-10">
+                  <script
+                    src="https://giscus.app/client.js"
+                    data-repo="{{ giscus.repo }}"
+                    data-repo-id="{{ giscus.repo_id }}"
+                    data-category="{{ giscus.category }}"
+                    data-category-id="{{ giscus.category_id }}"
+                    data-mapping="pathname"
+                    data-strict="0"
+                    data-reactions-enabled="1"
+                    data-emit-metadata="0"
+                    data-input-position="top"
+                    data-theme="{{ giscus_theme_url }}"
+                    data-lang="zh-CN"
+                    data-loading="lazy"
+                    crossorigin="anonymous"
+                    async>
+                  </script>
+                </div>
+              </div>
+              {% else %}
+              <div class="liquid-glass rounded-[22px] p-5 text-xs text-slate-600 leading-relaxed">
+                <div class="relative z-10">
+                  <div class="font-mono-code font-semibold text-slate-800 mb-1">Giscus 评论尚未配置</div>
+                  <p>在 <code class="font-mono-code">/.env</code> 中填写 <code class="font-mono-code">GISCUS_REPO</code>、<code class="font-mono-code">GISCUS_REPO_ID</code>、<code class="font-mono-code">GISCUS_CATEGORY_ID</code> 后即可启用 GitHub 账号 OAuth 留言（已自动适配 <code class="font-mono-code">/styles/giscus-snow.css</code> 液态玻璃主题）。</p>
+                </div>
+              </div>
+              {% endif %}
+            </section>
+
+            <!-- Prev / Next Navigation -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {% match prev_post %}
+                {% when Some with (prev) %}
+                <a href="/posts/{{ prev.slug }}" class="liquid-glass glass-lift rounded-2xl p-4 block text-left">
+                  <div class="text-[11px] font-mono-code text-slate-400 mb-1">← 上一篇</div>
+                  <div class="text-sm font-semibold text-slate-800 line-clamp-1">{{ prev.title }}</div>
+                </a>
+                {% when None %}
+                <div></div>
+              {% endmatch %}
+
+              {% match next_post %}
+                {% when Some with (next) %}
+                <a href="/posts/{{ next.slug }}" class="liquid-glass glass-lift rounded-2xl p-4 block text-right">
+                  <div class="text-[11px] font-mono-code text-slate-400 mb-1">下一篇 →</div>
+                  <div class="text-sm font-semibold text-slate-800 line-clamp-1">{{ next.title }}</div>
+                </a>
+                {% when None %}
+                <div></div>
+              {% endmatch %}
+            </div>
+          </footer>
+        </article>
+
+        <!-- Sticky Right Liquid Glass TOC -->
+        <aside class="hidden lg:block sticky top-24 space-y-4">
+          <div class="liquid-glass rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-medium text-slate-500">目录</span>
+              <span id="tocPercentBadge" class="text-[11px] font-mono-code text-[#2b7f95] font-medium">0%</span>
+            </div>
+            <nav id="desktopTocList" aria-label="文章目录" class="space-y-1 text-[12.5px]">
+              {% for item in post.toc %}
+              <button
+                type="button"
+                data-toc-target="{{ item.id }}"
+                class="toc-link-btn w-full text-left px-2.5 py-1.5 rounded-lg transition-all flex items-center gap-2 {% if loop.first %}bg-cyan-600/10 text-[#1b6e84] font-medium{% else %}text-slate-600 hover:text-slate-900 hover:bg-white/60{% endif %}{% if item.level == 3 %} pl-5{% endif %}"
+              >
+                <span class="toc-dot w-1.5 h-1.5 rounded-full shrink-0 {% if loop.first %}bg-[#2b7f95]{% else %}bg-slate-300{% endif %}"></span>
+                <span class="truncate">{{ item.title }}</span>
+              </button>
+              {% endfor %}
+            </nav>
+
+            <div class="mt-4 pt-3 border-t border-slate-300/35 flex items-center justify-between text-[11px] text-slate-500">
+              <button id="scrollTopDetailBtn" type="button" class="hover:text-slate-800 transition-colors flex items-center gap-1">
+                <span>↑ 回到顶部</span>
+              </button>
+              <button id="copyLinkDetailBtn" type="button" class="hover:text-[#2b7f95] transition-colors font-mono-code">
+                复制链接
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="/static/js/detail.js" defer></script>
+{% endblock %}

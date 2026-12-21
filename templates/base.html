@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ page_title }}</title>
+  <link rel="stylesheet" href="/static/css/app.css" />
+  <link rel="alternate" type="application/rss+xml" title="{{ brand.full() }} RSS" href="/feed.xml" />
+  {% block head_extra %}{% endblock %}
+</head>
+<body class="min-h-screen antialiased selection:bg-cyan-200/40{% if is_detail %} reading-quiet-mode{% endif %}" data-page="{{ active_nav }}" data-site-handle="{{ brand.handle }}">
+  {% block splash %}{% endblock %}
+
+  <!-- SVG Optical Refraction Filter Definition -->
+  <svg class="hidden" width="0" height="0" aria-hidden="true">
+    <defs>
+      <filter id="liquid-lens-filter" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" result="noise" seed="7" />
+        <feDisplacementMap id="svgDisplacementMap" in="SourceGraphic" in2="noise" scale="8" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Sunlit Snow Ambient Caustics -->
+  <div class="ambient-snow-canvas" aria-hidden="true"></div>
+
+  <!-- Persistent Site-Wide Delicate Snowfall -->
+  <canvas id="iceMotesCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-[15]" aria-hidden="true"></canvas>
+
+  <!-- Reading Scroll Progress Filament -->
+  <div id="readingProgressWrap" class="fixed top-0 left-0 right-0 h-[2.5px] z-50 pointer-events-none {% if !is_detail %}opacity-0 {% endif %}transition-opacity duration-300">
+    <div id="readingProgressBar" class="h-full w-0 bg-gradient-to-r from-[#348aa0] via-[#5bb3c7] to-[#e59352] transition-[width] duration-100"></div>
+  </div>
+
+  <!-- Floating Morphing Liquid Glass Top Navigation Capsule -->
+  <header class="fixed top-4 sm:top-5 inset-x-0 z-40 px-3 sm:px-6 pointer-events-none">
+    <div id="topNavCapsule" class="nav-capsule liquid-glass-interactive pointer-events-auto mx-auto rounded-full px-2 sm:px-3 py-1.5 flex items-center justify-between gap-1.5{% if is_detail || active_nav == "studio" %} scrolled{% endif %}">
+      <a href="/" class="relative z-10 group flex items-center gap-2 pl-0.5 pr-1 py-0.5 rounded-full hover:bg-white/50 transition-all duration-300 text-left shrink-0">
+        <span class="relative flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-white/95 via-cyan-50/80 to-amber-50/80 border border-white shadow-sm shrink-0">
+          <svg class="w-3.5 h-3.5 text-[#2b7f95] transition-transform duration-500 group-hover:rotate-45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2v20M4.93 4.93l14.14 14.14M2 12h20M4.93 19.07L19.07 4.93" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="nav-expand-item text-[13.5px] font-semibold tracking-tight text-slate-800 pr-1.5">{{ brand.name }}{% if !brand.handle.is_empty() %} <span class="font-normal text-slate-400">{{ brand.handle }}</span>{% endif %}</span>
+      </a>
+
+      <nav aria-label="主导航" class="relative z-10 flex items-center gap-0.5 bg-slate-900/[0.035] p-0.5 rounded-full border border-white/60">
+        <a href="/" data-nav="hero" class="nav-pill-btn px-2.5 sm:px-3 py-1 rounded-full text-xs font-medium transition-all duration-300 {% if active_nav == "hero" %}bg-white/90 text-slate-900 shadow-sm{% else %}text-slate-600 hover:text-slate-900{% endif %}">
+          首页
+        </a>
+        <a href="/#bentoSection" data-nav="bento" class="nav-pill-btn px-2.5 sm:px-3 py-1 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900 transition-all duration-300">
+          工程
+        </a>
+        <a href="/#writingSection" data-nav="writing" class="nav-pill-btn px-2.5 sm:px-3 py-1 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900 transition-all duration-300">
+          文章
+        </a>
+        <a href="/about" data-nav="about" class="nav-pill-btn px-2.5 sm:px-3 py-1 rounded-full text-xs font-medium transition-all duration-300 {% if active_nav == "about" %}bg-white/90 text-slate-900 shadow-sm{% else %}text-slate-600 hover:text-slate-900{% endif %}">
+          关于
+        </a>
+      </nav>
+
+      <div class="relative z-10 flex items-center gap-1.5 shrink-0">
+        <!-- Lazy-loaded Conditional UI slot: stays completely empty unless OwnerSession is verified -->
+        <span data-owner-slot="nav" class="inline-flex items-center"></span>
+
+        <button id="toggleSnowMotesBtn" type="button" title="切换落雪微效" class="nav-expand-item flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-white/65 hover:bg-white/95 text-slate-700 border border-white/80 shadow-sm transition-all duration-300">
+          <span id="snowMoteDot" class="h-1.5 w-1.5 rounded-full bg-[#3b97ad] shadow-[0_0_6px_rgba(59,151,173,0.75)]"></span>
+          <span id="snowMoteLabel">落雪</span>
+        </button>
+        <button id="openSearchModalBtn" type="button" title="搜索 (⌘K)" class="flex items-center justify-center gap-1 h-7 px-2 rounded-full text-xs font-medium bg-white/65 hover:bg-white/95 text-slate-700 border border-white/80 shadow-sm transition-all duration-300">
+          <svg class="w-3.5 h-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5" stroke-linecap="round"></path>
+          </svg>
+          <span class="nav-expand-item font-mono-code text-[10.5px] text-slate-500">⌘K</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  {% block content %}{% endblock %}
+
+  <!-- Minimalist Footer -->
+  <footer class="relative z-10 border-t border-slate-200/60 bg-white/40 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2 h-2 rounded-full bg-gradient-to-tr from-[#2b7f95] to-[#e59352]"></span>
+        <span>© {{ brand.year }} {{ brand.copyright() }} · Rust Axum + Askama</span>
+      </div>
+      <div class="flex items-center gap-4 font-mono-code text-[11px]">
+        {% if !featured_slug.is_empty() %}
+        <a href="/posts/{{ featured_slug }}" class="hover:text-[#2b7f95] transition-colors">置顶长文</a>
+        <span>·</span>
+        {% endif %}
+        {% if !latest_essay_slug.is_empty() %}
+        <a href="/posts/{{ latest_essay_slug }}" class="hover:text-[#e59352] transition-colors">最新随笔</a>
+        <span>·</span>
+        {% endif %}
+        <a href="/feed.xml" class="hover:text-slate-800 transition-colors">RSS</a>
+        <span>·</span>
+        <button type="button" id="footerBackTopBtn" class="hover:text-slate-800 transition-colors">回到顶部 ↑</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Quick-Jump Command Palette Modal (⌘K) -->
+  <div id="searchModal" class="fixed inset-0 z-50 hidden items-start justify-center pt-20 sm:pt-28 px-4 bg-slate-900/20 backdrop-blur-sm">
+    <div class="liquid-glass rounded-[24px] w-full max-w-lg overflow-hidden shadow-2xl border border-white/90 animate-rise" style="background: rgba(252, 254, 255, 0.90);">
+      <div class="flex items-center gap-2.5 px-4 py-3.5 border-b border-slate-200/70">
+        <svg class="w-4 h-4 text-[#2b7f95]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.5-3.5" stroke-linecap="round"></path>
+        </svg>
+        <input
+          id="modalSearchInput"
+          type="text"
+          placeholder="搜索文章、随笔、标签..."
+          class="flex-1 bg-transparent text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
+        />
+        <button id="closeSearchModalBtn" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-mono-code bg-slate-200/60 text-slate-600 hover:bg-slate-200">
+          ESC
+        </button>
+      </div>
+      <div id="modalResultsList" class="max-h-80 overflow-y-auto p-2 space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- Tactile Liquid Glass Toast Notification -->
+  <div id="glassToast" class="fixed bottom-6 right-6 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="liquid-glass rounded-full px-4 py-2 text-xs font-medium text-slate-800 shadow-lg flex items-center gap-2" style="background: rgba(255,255,255,0.90);">
+      <span class="w-2 h-2 rounded-full bg-[#2b7f95]"></span>
+      <span id="glassToastMsg"></span>
+    </div>
+  </div>
+
+  <script src="/static/js/snow.js" defer></script>
+  <script src="/static/js/motto.js" defer></script>
+  <script src="/static/js/search.js" defer></script>
+  <script src="/static/js/terminal.js" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

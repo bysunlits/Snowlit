@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block head_extra %}
+  <meta name="csrf-token" content="{{ csrf_token }}" />
+{% endblock %}
+
+{% block content %}
+  <div class="pt-24 sm:pt-28 pb-20 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto space-y-5">
+      <!-- Header -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <a href="/studio" class="liquid-glass glass-lift inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium text-slate-700">
+            ← 返回文章
+          </a>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">站点资料</h1>
+          <span class="text-[11px] font-mono-code px-2.5 py-0.5 rounded-full bg-cyan-600/10 text-[#1d6e84] border border-cyan-600/20">
+            @{{ owner_login }} · Session Active
+          </span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="siteStatusText" class="text-[11px] font-mono-code text-slate-500">就绪</span>
+          <a href="/about" target="_blank" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/80 hover:bg-white text-slate-700 border border-white/90 shadow-sm transition-all">
+            查看关于页
+          </a>
+          <button id="siteSaveBtn" type="button" class="glass-lift px-4 py-1.5 rounded-full text-xs font-medium text-white shadow-sm transition-all" style="background: linear-gradient(135deg, #2b7f95 0%, #3d98ae 100%);">
+            保存站点资料
+          </button>
+        </div>
+      </div>
+
+      <!-- Profile -->
+      <section class="liquid-glass rounded-[24px] p-5 sm:p-6">
+        <div class="relative z-10">
+          <h2 class="text-sm font-semibold text-slate-900 mb-1">个人简介</h2>
+          <p class="text-[11px] text-slate-500 mb-4">首页顶部卡片，点击后进入关于页。</p>
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+            <div class="md:col-span-4">
+              <label class="block text-[11px] font-mono-code text-slate-500 mb-1">名字 *</label>
+              <input id="pfName" type="text" class="site-input" />
+            </div>
+            <div class="md:col-span-4">
+              <label class="block text-[11px] font-mono-code text-slate-500 mb-1">副名 / ID</label>
+              <input id="pfHandle" type="text" class="site-input font-mono-code" />
+            </div>
+            <div class="md:col-span-4">
+              <label class="block text-[11px] font-mono-code text-slate-500 mb-1">状态标签</label>
+              <input id="pfBadge" type="text" class="site-input" />
+            </div>
+            <div class="md:col-span-12">
+              <label class="block text-[11px] font-mono-code text-slate-500 mb-1">站点副标题（用于页面标题、开屏文字与 RSS）</label>
+              <input id="pfTagline" type="text" placeholder="例如：雪后初晴 · 个人博客" class="site-input" />
+            </div>
+            <div class="md:col-span-12">
+              <label class="block text-[11px] font-mono-code text-slate-500 mb-1">简介正文</label>
+              <textarea id="pfBio" rows="2" class="site-input"></textarea>
+            </div>
+            <div class="md:col-span-12">
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-[11px] font-mono-code text-slate-500">格言（简介下方打字轮换，每条停留 5 秒）</label>
+                <button id="addMottoBtn" type="button" class="px-2.5 py-0.5 rounded-md text-[11px] font-mono-code text-[#1b6e84] border border-cyan-600/25 bg-cyan-600/10 hover:bg-cyan-600/20">+ 添加格言</button>
+              </div>
+              <div id="mottoList" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- About page -->
+      <section class="liquid-glass rounded-[24px] p-5 sm:p-6">
+        <div class="relative z-10">
+          <h2 class="text-sm font-semibold text-slate-900 mb-1">关于页面</h2>
+          <p class="text-[11px] text-slate-500 mb-4">Markdown 正文，和文章使用同一个渲染器。</p>
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+            <textarea id="aboutMarkdown" rows="18" class="w-full h-[420px] p-4 rounded-2xl font-mono-code text-[13px] leading-relaxed bg-white/85 focus:bg-white border border-slate-200/80 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#3b97ad]/30 resize-y"></textarea>
+            <div class="reading-sheet rounded-2xl p-5 h-[420px] overflow-y-auto">
+              <div class="text-[10.5px] font-mono-code text-slate-400 uppercase tracking-wider mb-3 pb-2 border-b border-slate-200/70">实时预览</div>
+              <div id="aboutPreview" class="prose-winter text-[14.5px]"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Projects -->
+      <section class="liquid-glass rounded-[24px] p-5 sm:p-6">
+        <div class="relative z-10">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-sm font-semibold text-slate-900 mb-1">开源项目</h2>
+              <p class="text-[11px] text-slate-500">数量不限，按列表顺序展示；没有项目时首页隐藏该卡片。</p>
+            </div>
+            <button id="addProjectBtn" type="button" class="px-3 py-1 rounded-full text-xs font-medium bg-cyan-600/10 text-[#1b6e84] border border-cyan-600/25 hover:bg-cyan-600/20">+ 添加项目</button>
+          </div>
+          <div id="projectsList" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- Friend links -->
+      <section class="liquid-glass rounded-[24px] p-5 sm:p-6">
+        <div class="relative z-10">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-sm font-semibold text-slate-900 mb-1">友链</h2>
+              <p class="text-[11px] text-slate-500">展示在关于页底部；链接与头像只接受 http(s) 地址，头像留空时显示名字首字。</p>
+            </div>
+            <button id="addFriendBtn" type="button" class="px-3 py-1 rounded-full text-xs font-medium bg-cyan-600/10 text-[#1b6e84] border border-cyan-600/25 hover:bg-cyan-600/20">+ 添加友链</button>
+          </div>
+          <div id="friendsList" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- Stack -->
+      <section class="liquid-glass rounded-[24px] p-5 sm:p-6">
+        <div class="relative z-10">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-sm font-semibold text-slate-900 mb-1">技术栈</h2>
+              <p class="text-[11px] text-slate-500">按层分组；每个技术标签可设置筛选文章用的标签和点击后的说明。</p>
+            </div>
+            <button id="addLayerBtn" type="button" class="px-3 py-1 rounded-full text-xs font-medium bg-cyan-600/10 text-[#1b6e84] border border-cyan-600/25 hover:bg-cyan-600/20">+ 添加分层</button>
+          </div>
+          <div id="stackList" class="space-y-3"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script id="siteSettingsData" type="application/json">{{ site_json|safe }}</script>
+{% endblock %}
+
+{% block scripts %}
+  <script src="/static/js/editor-shortcuts.js" defer></script>
+  <script src="/static/js/studio_site.js" defer></script>
+{% endblock %}

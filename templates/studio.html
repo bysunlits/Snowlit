@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block head_extra %}
+  <meta name="csrf-token" content="{{ csrf_token }}" />
+{% endblock %}
+
+{% block content %}
+  <div class="pt-24 sm:pt-28 pb-20 px-4 sm:px-6">
+    <div class="max-w-7xl mx-auto">
+      <!-- Studio Top Header -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div class="flex items-center gap-3">
+          <a href="/" class="liquid-glass glass-lift inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium text-slate-700">
+            ← 返回首页
+          </a>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
+            雪后初晴 · 写作台
+          </h1>
+          <span class="text-[11px] font-mono-code px-2.5 py-0.5 rounded-full bg-cyan-600/10 text-[#1d6e84] border border-cyan-600/20">
+            @{{ owner_login }} · Session Active
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="/studio/site" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/80 hover:bg-white text-slate-700 border border-white/90 shadow-sm transition-all">
+            站点资料
+          </a>
+          <a href="/studio/new" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/80 hover:bg-white text-slate-700 border border-white/90 shadow-sm transition-all">
+            + 新建空白文章
+          </a>
+          <button id="studioSaveDraftBtn" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/85 hover:bg-white text-slate-700 border border-slate-200/80 shadow-sm transition-all">
+            存为草稿
+          </button>
+          <button id="studioPublishBtn" type="button" class="glass-lift px-4 py-1.5 rounded-full text-xs font-medium text-white shadow-sm transition-all" style="background: linear-gradient(135deg, #2b7f95 0%, #3d98ae 100%);">
+            立即发布 (秒发)
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-5 items-start">
+        <!-- Left Sidebar: Existing Posts & Drafts -->
+        <aside class="liquid-glass rounded-[24px] p-4 max-h-[78vh] overflow-y-auto">
+          <div class="flex items-center justify-between mb-3 px-1">
+            <span class="text-xs font-semibold text-slate-700">全部文章 ({{ posts.len() }})</span>
+            <span class="text-[10.5px] font-mono-code text-slate-400">SQLite</span>
+          </div>
+          <div class="space-y-1.5">
+            {% for p in posts %}
+            <div class="group rounded-xl p-2.5 transition-all border {% if p.id == editing_id %}bg-cyan-600/10 border-cyan-600/30{% else %}bg-white/55 hover:bg-white/90 border-white/75{% endif %}">
+              <a href="/studio/edit/{{ p.id }}" class="block">
+                <div class="flex items-center justify-between gap-1.5 mb-1">
+                  <span class="text-[10px] font-mono-code px-1.5 py-0.5 rounded {% if p.status == "published" %}bg-emerald-500/15 text-emerald-700{% else %}bg-amber-500/15 text-amber-700{% endif %}">
+                    {% if p.status == "published" %}已发布{% else %}草稿{% endif %}
+                  </span>
+                  <span class="text-[10px] font-mono-code text-slate-400">{{ p.display_date }}</span>
+                </div>
+                <div class="text-xs font-semibold text-slate-800 line-clamp-1">{{ p.title }}</div>
+              </a>
+              <div class="mt-1.5 flex items-center justify-between text-[10.5px] font-mono-code text-slate-400">
+                <span>{% if p.is_essay %}随笔{% else %}后端{% endif %}</span>
+                <div class="flex items-center gap-2">
+                  {% if p.status == "published" %}
+                  <a href="/posts/{{ p.slug }}" target="_blank" class="hover:text-[#2b7f95]">查看</a>
+                  {% endif %}
+                  <button type="button" class="studio-delete-btn text-rose-500 hover:text-rose-700" data-delete-id="{{ p.id }}" data-delete-title="{{ p.title }}">删除</button>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </aside>
+
+        <!-- Right Main Workbench: Metadata + Split Editor/Preview -->
+        <section class="liquid-glass rounded-[26px] p-5 sm:p-6 space-y-4">
+          <input type="hidden" id="studioPostId" value="{{ editing_id }}" />
+
+          <!-- Metadata Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+            <div class="md:col-span-7">
+              <label class="block text-[11px] font-mono-code text-slate-500 mb-1">文章标题 *</label>
+              <input id="studioTitle" type="text" placeholder="例如：深入 Rust Tokio 调度器与 io_uring..." class="w-full px-3.5 py-2 rounded-xl text-sm bg-white/80 focus:bg-white border border-slate-200/80 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#3b97ad]/30" />
+            </div>
+            <div class="md:col-span-5">
+              <label class="block text-[11px] font-mono-code text-slate-500 mb-1">Slug（URL 路径，留空自动生成）</label>
+              <input id="studioSlug" type="text" placeholder="rust-tokio-io-uring" class="w-full px-3.5 py-2 rounded-xl text-sm font-mono-code bg-white/80 focus:bg-white border border-slate-200/80 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#3b97ad]/30" />
+            </div>
+
+            <div class="md:col-span-3">
+              <label class="block text-[11px] font-mono-code text-slate-500 mb-1">分类</label>
+              <select id="studioCategory" class="w-full px-3 py-2 rounded-xl text-xs bg-white/80 border border-slate-200/80 text-slate-800 focus:outline-none">
+                <option value="tech">后端深潜 (tech)</option>
+                <option value="essay">生活随笔 (essay)</option>
+              </select>
+            </div>
+            <div class="md:col-span-6">
+              <label class="block text-[11px] font-mono-code text-slate-500 mb-1">标签（逗号分隔）</label>
+              <input id="studioTags" type="text" placeholder="Rust, Raft, Storage" class="w-full px-3.5 py-2 rounded-xl text-xs font-mono-code bg-white/80 focus:bg-white border border-slate-200/80 text-slate-800 focus:outline-none" />
+            </div>
+            <div class="md:col-span-3 flex items-end pb-1.5">
+              <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
+                <input id="studioPinned" type="checkbox" class="rounded border-slate-300 text-[#2b7f95]" />
+                <span>设为首页置顶长文</span>
+              </label>
+            </div>
+
+            <div class="md:col-span-12">
+              <label class="block text-[11px] font-mono-code text-slate-500 mb-1">摘要</label>
+              <input id="studioSummary" type="text" placeholder="首页卡片与 RSS 展示的一段核心导语..." class="w-full px-3.5 py-2 rounded-xl text-xs bg-white/80 focus:bg-white border border-slate-200/80 text-slate-800 focus:outline-none" />
+            </div>
+
+            <!-- Category-specific optional card fields -->
+            <div id="studioTechExtras" class="md:col-span-12">
+              <label class="block text-[11px] font-mono-code text-slate-500 mb-1">首页卡片右侧代码片段预览（选填）</label>
+              <textarea id="studioCodePreview" rows="2" placeholder="let sqe = opcode::ReadFixed::new(...);" class="w-full px-3.5 py-2 rounded-xl text-xs font-mono-code bg-white/80 focus:bg-white border border-slate-200/80 text-slate-800 focus:outline-none"></textarea>
+            </div>
+
+            <div id="studioEssayExtras" class="hidden md:col-span-12 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-mono-code text-slate-500 mb-1">天气 / 心境注脚（选填）</label>
+                <input id="studioWeather" type="text" placeholder="初雪后晴 · -4°C" class="w-full px-3.5 py-2 rounded-xl text-xs bg-white/80 border border-slate-200/80 text-slate-800 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-mono-code text-slate-500 mb-1">卷首摘句 Pull Quote（选填）</label>
+                <input id="studioPullQuote" type="text" placeholder="首页随笔卡片底部的斜体引文..." class="w-full px-3.5 py-2 rounded-xl text-xs bg-white/80 border border-slate-200/80 text-slate-800 focus:outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Editor Toolbar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
+            <div class="flex items-center gap-2 text-xs">
+              <span class="font-mono-code text-slate-500">Markdown 正文（支持粘贴 / 拖拽图片自动上传）</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="cursor-pointer px-3 py-1 rounded-full text-xs font-medium bg-white/85 hover:bg-white border border-slate-200/80 text-slate-700 shadow-sm">
+                上传图片
+                <input id="studioImageUploadInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" />
+              </label>
+              <span id="studioStatusText" class="text-[11px] font-mono-code text-slate-500">就绪</span>
+            </div>
+          </div>
+
+          <!-- Split Markdown Editor & Rust Live Preview -->
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+            <div>
+              <textarea
+                id="studioMarkdown"
+                rows="22"
+                placeholder="## 1. 开始书写&#10;&#10;支持 GFM 表格、代码高亮（如 ```rust title=main.rs）以及拖拽/粘贴图片..."
+                class="w-full h-[520px] p-4 rounded-2xl font-mono-code text-[13px] leading-relaxed bg-white/85 focus:bg-white border border-slate-200/80 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#3b97ad]/30 resize-y"
+              ></textarea>
+            </div>
+            <div class="reading-sheet rounded-2xl p-5 h-[520px] overflow-y-auto">
+              <div class="text-[10.5px] font-mono-code text-slate-400 uppercase tracking-wider mb-3 pb-2 border-b border-slate-200/70 flex items-center justify-between">
+                <span>Rust 服务端实时预览</span>
+                <span id="studioReadTimeBadge">~1 min read</span>
+              </div>
+              <div id="studioPreviewBody" class="prose-winter text-[14.5px]">
+                <p class="text-slate-400 text-xs">在左侧输入 Markdown 后，这里将使用与线上完全一致的 Rust 渲染器展示预览。</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script id="studioEditingData" type="application/json">{{ editing_post_json|safe }}</script>
+{% endblock %}
+
+{% block scripts %}
+  <script src="/static/js/editor-shortcuts.js" defer></script>
+  <script src="/static/js/studio.js" defer></script>
+{% endblock %}
