@@ -254,7 +254,9 @@ pub async fn brand(db: &SqlitePool) -> AppResult<Brand> {
     Ok(Brand::from_profile(&load(db).await?.profile))
 }
 
-pub async fn seed_if_missing(db: &SqlitePool) -> anyhow::Result<()> {
+/// Seed default site settings on a brand-new database.
+/// Returns `Ok(true)` if this was the first initialization (so starter posts can also be seeded once).
+pub async fn seed_if_missing(db: &SqlitePool) -> anyhow::Result<bool> {
     let exists = sqlx::query_as::<_, (i64,)>("SELECT COUNT(*) FROM site_settings WHERE key = ?")
         .bind(SITE_KEY)
         .fetch_one(db)
@@ -262,8 +264,9 @@ pub async fn seed_if_missing(db: &SqlitePool) -> anyhow::Result<()> {
     if exists.0 == 0 {
         persist(db, &finalize(default_site())).await?;
         tracing::info!("Seeded default site settings");
+        return Ok(true);
     }
-    Ok(())
+    Ok(false)
 }
 
 pub async fn save(db: &SqlitePool, input: SiteSettingsInput) -> AppResult<SiteSettings> {

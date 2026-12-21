@@ -220,7 +220,7 @@ mod integration_tests {
         };
         let app = build_router(state);
 
-        // 1. Public home page renders (empty DB, no seeded posts) and does NOT expose studio buttons
+        // 1. Public home page renders starter sample posts on first boot and does NOT expose studio buttons
         let res = app
             .clone()
             .oneshot(Request::builder().uri("/").body(Body::empty()).unwrap())
@@ -230,6 +230,8 @@ mod integration_tests {
         let body = axum::body::to_bytes(res.into_body(), usize::MAX).await.unwrap();
         let html = String::from_utf8_lossy(&body);
         assert!(html.contains("data-owner-slot=\"nav\""));
+        assert!(html.contains("welcome-to-snowlit"));
+        assert!(html.contains("first-snow-notes"));
         assert!(!html.contains("立即发布 (秒发)"));
 
         // 2. Giscus custom CSS includes CORS header for https://giscus.app

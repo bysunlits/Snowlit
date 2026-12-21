@@ -38,9 +38,96 @@ pub async fn init_pool(database_url: &str) -> anyhow::Result<SqlitePool> {
         .await?;
 
     sqlx::migrate!("./migrations").run(&pool).await?;
-    crate::site::seed_if_missing(&pool).await?;
+    let first_boot = crate::site::seed_if_missing(&pool).await?;
+    if first_boot {
+        seed_sample_posts_if_empty(&pool).await?;
+    }
 
     Ok(pool)
+}
+
+/// Seed two starter posts (one tech note, one essay) strictly once on first boot
+/// so freshly deployed instances immediately preview the reading layout and cards.
+/// Existing databases and owners who delete the starter posts will never be re-seeded.
+async fn seed_sample_posts_if_empty(db: &SqlitePool) -> anyhow::Result<()> {
+    let count = sqlx::query_as::<_, (i64,)>("SELECT COUNT(*) FROM posts")
+        .fetch_one(db)
+        .await?;
+    if count.0 > 0 {
+        return Ok(());
+    }
+
+    let starter_posts = [
+        UpsertPostInput {
+            slug: "welcome-to-snowlit".into(),
+            title: "欢迎使用 Snowlit：写作台、终端与自定义指南".into(),
+            summary: "这是一篇首次启动自动生成的示例技术文章，用来展示首页卡片代码预览、服务端语法高亮、自动目录以及内置终端的交互效果。".into(),
+            category: "tech".into(),
+            tags: vec!["Snowlit".into(), "Rust".into(), "Guide".into()],
+            weather: String::new(),
+            pull_quote: String::new(),
+            code_preview: "// 按 Alt+L（或点击右下角 >_ 按钮）呼出终端\n/login   // GitHub OAuth 登录为站长\nnew      // 打开分屏写作台发布文章".into(),
+            content_md: r#"## 1. 这是一篇示例文章
+
+当你第一次启动 **Snowlit** 时，系统会自动写入一篇「技术日常」与一篇「生活随笔」作为默认样例，方便你直观预览首页卡片、目录导航与阅读排版。
+
+登录后打开 `/studio` 即可编辑或删除它们；后续删空文章后重启服务，示例文章也不会被重复写回。
+
+## 2. 服务端预渲染与代码高亮
+
+Snowlit 会在写入文章时用 Rust（`pulldown-cmark` + `syntect` + `ammonia`）完成 Markdown 渲染、目录提取与 XSS 清洗，读取阶段无需任何前端解析：
+
+```rust title=snowlit.rs
+pub fn greet(name: &str) -> String {
+    format!("Hello, {name} — welcome to Snowlit.")
+}
+```
+
+### 常用快捷键一览
+
+| 快捷键 | 作用域 | 说明 |
+| --- | --- | --- |
+| `⌘K` / `Ctrl+K` | 全局 | 打开 SQLite FTS5 全文搜索面板 |
+| `Alt+L` / `⌥+L` | 全局 | 呼出 / 关闭内置 Linux 风格终端（也可点击右下角按钮） |
+| `⌘S` / `Ctrl+S` | 写作台 | 保存草稿或保存站点资料 |
+| `⌘L` / `Ctrl+L` | 写作台编辑区 | 快速选中整行（连按向下扩展） |
+
+## 3. 自定义你的站点
+
+1. 按 `Alt+L` 或点击右下角的 `>_` 按钮打开终端，输入 `/login` 通过 GitHub OAuth 登录。
+2. 进入 `/studio/site` 修改你的昵称、简介、轮播格言、开源项目、技术栈、关于页和友链。
+3. 如需更换首页大图或站点图标，可参考仓库 README 中的首图脚本与 `static/img/site-icon.*` 说明。
+"#.into(),
+            is_pinned: true,
+            status: "published".into(),
+        },
+        UpsertPostInput {
+            slug: "first-snow-notes".into(),
+            title: "初雪后的第一篇随笔".into(),
+            summary: "随笔分类会自动切换为更舒缓的衬线标题、暖色调卡片与卷首摘句，适合记录日常观察、读书摘录与慢一点的想法。".into(),
+            category: "essay".into(),
+            tags: vec!["随笔".into(), "冬日".into()],
+            weather: "初雪后晴 · -4°C".into(),
+            pull_quote: "雪落无声，字句有痕。把值得留下的片刻写进清晨的光里。".into(),
+            code_preview: String::new(),
+            content_md: r#"## 清晨的一点光
+
+这是一篇默认生成的「生活随笔」示例。与偏工程记录的「技术日常」不同，随笔页会使用更克制的暖白纸感与衬线标题，方便长文慢读。
+
+> 雪落无声，字句有痕。
+
+你可以随时登录写作台 `/studio`，把这篇样例改成你真正想写的第一篇随笔，或者直接将它删除。
+"#.into(),
+            is_pinned: false,
+            status: "published".into(),
+        },
+    ];
+
+    for post in starter_posts {
+        create_post(db, post).await?;
+    }
+    tracing::info!("Seeded 2 starter sample posts on first boot");
+    Ok(())
 }
 
 pub async fn list_published_posts(db: &SqlitePool) -> AppResult<Vec<PostView>> {
