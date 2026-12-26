@@ -220,10 +220,135 @@
     }
   }
 
+  function initNavSlidingPill() {
+    const nav = document.getElementById("topNavPills");
+    const activePill = document.getElementById("navSlidingPill");
+    const hoverPill = document.getElementById("navHoverPill");
+    if (!nav || !activePill) return;
+
+    const links = Array.from(nav.querySelectorAll(".nav-pill-btn"));
+    if (links.length === 0) return;
+
+    let activeKey = pageMode === "about" ? "about" : (pageMode === "hero" ? "hero" : "");
+    let initialized = false;
+
+    function findLink(key) {
+      return links.find((a) => a.dataset.nav === key) || null;
+    }
+
+    function placePill(pillEl, targetEl, instant = false) {
+      if (!pillEl || !targetEl) {
+        if (pillEl) pillEl.style.opacity = "0";
+        return;
+      }
+      if (instant) {
+        const prev = pillEl.style.transition;
+        pillEl.style.transition = "none";
+        pillEl.style.width = `${targetEl.offsetWidth}px`;
+        pillEl.style.transform = `translate3d(${targetEl.offsetLeft}px, 0, 0)`;
+        pillEl.style.opacity = "1";
+        void pillEl.offsetWidth;
+        pillEl.style.transition = prev;
+      } else {
+        pillEl.style.width = `${targetEl.offsetWidth}px`;
+        pillEl.style.transform = `translate3d(${targetEl.offsetLeft}px, 0, 0)`;
+        pillEl.style.opacity = "1";
+      }
+    }
+
+    function setActive(key, instant = false) {
+      activeKey = key;
+      const target = findLink(key);
+      links.forEach((a) => {
+        const isCurrent = a === target;
+        a.classList.toggle("is-active", isCurrent);
+        a.classList.toggle("text-slate-900", isCurrent);
+        a.classList.toggle("text-slate-600", !isCurrent);
+        if (isCurrent) a.setAttribute("aria-current", "page");
+        else a.removeAttribute("aria-current");
+      });
+      placePill(activePill, target, instant);
+    }
+
+    // Hover preview ghost pill
+    if (hoverPill) {
+      links.forEach((a) => {
+        a.addEventListener("pointerenter", () => {
+          if (a.dataset.nav === activeKey) {
+            hoverPill.style.opacity = "0";
+            return;
+          }
+          placePill(hoverPill, a, hoverPill.style.opacity !== "1");
+        });
+      });
+      nav.addEventListener("pointerleave", () => {
+        hoverPill.style.opacity = "0";
+      });
+    }
+
+    // Smooth homepage section scroll-spy and anchor clicks
+    if (pageMode === "hero") {
+      const bentoEl = document.getElementById("bentoSection");
+      const writingEl = document.getElementById("writingSection");
+
+      links.forEach((a) => {
+        a.addEventListener("click", (e) => {
+          const targetKey = a.dataset.nav;
+          if (targetKey === "hero") {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            setActive("hero");
+          } else if (targetKey === "bento" && bentoEl) {
+            e.preventDefault();
+            bentoEl.scrollIntoView({ behavior: "smooth" });
+            setActive("bento");
+          } else if (targetKey === "writing" && writingEl) {
+            e.preventDefault();
+            writingEl.scrollIntoView({ behavior: "smooth" });
+            setActive("writing");
+          }
+        });
+      });
+
+      const updateScrollSpy = () => {
+        const threshold = window.innerHeight * 0.36;
+        let nextKey = "hero";
+        if (writingEl && writingEl.getBoundingClientRect().top <= threshold) {
+          nextKey = "writing";
+        } else if (bentoEl && bentoEl.getBoundingClientRect().top <= threshold + 80) {
+          nextKey = "bento";
+        }
+        if (nextKey !== activeKey || !initialized) {
+          setActive(nextKey, !initialized);
+          initialized = true;
+        }
+      };
+
+      window.addEventListener("scroll", updateScrollSpy, { passive: true });
+      updateScrollSpy();
+    } else {
+      setActive(activeKey, true);
+      initialized = true;
+    }
+
+    nav.classList.add("nav-pill-ready");
+
+    const realign = () => placePill(activePill, findLink(activeKey), true);
+    window.addEventListener("resize", realign);
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(realign);
+      ro.observe(nav);
+    }
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(realign).catch(() => {});
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     initFrostSplash();
     initSnowCanvas();
     attachGlassSpecularTracking();
     initNavAndScroll();
+    initNavSlidingPill();
   });
 })();

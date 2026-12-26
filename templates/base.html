@@ -61,17 +61,19 @@
         <span class="nav-expand-item nav-brand-label text-[13.5px] font-semibold tracking-tight text-slate-800">{{ brand.name }}{% if !brand.handle.is_empty() %} <span class="font-normal text-slate-400">{{ brand.handle }}</span>{% endif %}</span>
       </a>
 
-      <nav aria-label="主导航" class="relative z-10 flex items-center gap-0.5 bg-slate-900/[0.035] p-0.5 rounded-full border border-white/60">
-        <a href="/" data-nav="hero" class="nav-pill-btn px-2.5 sm:px-3 py-1 rounded-full text-xs font-medium transition-all duration-300 {% if active_nav == "hero" %}bg-white/90 text-slate-900 shadow-sm{% else %}text-slate-600 hover:text-slate-900{% endif %}">
+      <nav id="topNavPills" aria-label="主导航" class="relative z-10 flex items-center gap-0.5 bg-slate-900/[0.035] p-0.5 rounded-full border border-white/60">
+        <span id="navHoverPill" class="nav-hover-pill" aria-hidden="true"></span>
+        <span id="navSlidingPill" class="nav-sliding-pill" aria-hidden="true"></span>
+        <a href="/" data-nav="hero" class="nav-pill-btn relative z-10 px-2.5 sm:px-3 py-1 rounded-full text-xs font-medium transition-colors duration-300 {% if active_nav == "hero" %}is-active bg-white/90 text-slate-900 shadow-sm{% else %}text-slate-600 hover:text-slate-900{% endif %}">
           首页
         </a>
-        <a href="/#bentoSection" data-nav="bento" class="nav-pill-btn px-2.5 sm:px-3 py-1 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900 transition-all duration-300">
+        <a href="/#bentoSection" data-nav="bento" class="nav-pill-btn relative z-10 px-2.5 sm:px-3 py-1 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors duration-300">
           工程
         </a>
-        <a href="/#writingSection" data-nav="writing" class="nav-pill-btn px-2.5 sm:px-3 py-1 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900 transition-all duration-300">
+        <a href="/#writingSection" data-nav="writing" class="nav-pill-btn relative z-10 px-2.5 sm:px-3 py-1 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors duration-300">
           文章
         </a>
-        <a href="/about" data-nav="about" class="nav-pill-btn px-2.5 sm:px-3 py-1 rounded-full text-xs font-medium transition-all duration-300 {% if active_nav == "about" %}bg-white/90 text-slate-900 shadow-sm{% else %}text-slate-600 hover:text-slate-900{% endif %}">
+        <a href="/about" data-nav="about" class="nav-pill-btn relative z-10 px-2.5 sm:px-3 py-1 rounded-full text-xs font-medium transition-colors duration-300 {% if active_nav == "about" %}is-active bg-white/90 text-slate-900 shadow-sm{% else %}text-slate-600 hover:text-slate-900{% endif %}">
           关于
         </a>
       </nav>
