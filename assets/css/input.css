@@ -587,6 +587,655 @@ input[type="range"].glass-slider::-webkit-slider-thumb:hover {
   @apply bg-white outline-none ring-2 ring-[#3b97ad]/30;
 }
 
+/* ==========================================================================
+   Snowlit Live-Shaping Markdown Editor (Incipit-inspired · Liquid Glass UI)
+   ========================================================================== */
+.snow-editor-toolbar {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(244, 249, 253, 0.62));
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 6px 18px -12px rgba(28, 50, 72, 0.1);
+}
+
+.snow-mode-tabs {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+}
+
+.snow-mode-btn {
+  position: relative;
+  z-index: 1;
+  padding: 0.25rem 0.7rem;
+  border-radius: 9999px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #526579;
+  transition: color 0.22s ease, background-color 0.25s ease, box-shadow 0.25s ease, transform 0.18s var(--spring-bounce);
+  cursor: pointer;
+}
+
+.snow-mode-btn:hover {
+  color: #1a2430;
+}
+
+.snow-mode-btn.is-active {
+  background: rgba(255, 255, 255, 0.95);
+  color: #13202d;
+  box-shadow: 0 2px 8px -2px rgba(28, 56, 80, 0.14), inset 0 1px 0 #fff;
+}
+
+.snow-tool-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.68rem;
+  border-radius: 9999px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #4a5b6d;
+  background: rgba(255, 255, 255, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2px 8px -4px rgba(28, 50, 72, 0.1);
+  cursor: pointer;
+  transition: transform 0.22s var(--spring-bounce), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.22s ease;
+}
+
+.snow-tool-pill:hover {
+  background: #fff;
+  color: #1a2430;
+  transform: translateY(-1px);
+}
+
+.snow-tool-pill:active {
+  transform: scale(0.96);
+}
+
+.snow-tool-pill.is-active {
+  background: rgba(43, 127, 149, 0.11);
+  color: #175f74;
+  border-color: rgba(43, 127, 149, 0.34);
+  box-shadow: 0 3px 10px -4px rgba(43, 127, 149, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.snow-tool-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #cbd5e1;
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.snow-tool-pill.is-active .snow-tool-dot {
+  background: #2b7f95;
+  box-shadow: 0 0 6px rgba(43, 127, 149, 0.75);
+}
+
+/* Status indicator pulse */
+.studio-status-dot {
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+.studio-status-dot[data-state="busy"] {
+  background: #e59352;
+  box-shadow: 0 0 0 3px rgba(229, 147, 82, 0.22);
+  animation: quorumPulse 1.4s ease-in-out infinite;
+}
+.studio-status-dot[data-state="dirty"] {
+  background: #e59352;
+}
+.studio-status-dot[data-state="error"] {
+  background: #dc666c;
+  box-shadow: 0 0 0 3px rgba(220, 102, 108, 0.2);
+}
+
+/* Drag-and-drop liquid-glass veil */
+.studio-drop-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1.25rem;
+  border: 1.5px dashed rgba(43, 127, 149, 0.55);
+  background: rgba(242, 249, 253, 0.76);
+  backdrop-filter: blur(10px) saturate(150%);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.985);
+  transition: opacity 0.24s var(--spring-ease), transform 0.28s var(--spring-ease);
+}
+
+.studio-drop-zone.is-dragging .studio-drop-overlay {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Main Editor Glass Paper Surface */
+.snow-editor-host {
+  position: relative;
+  height: 560px;
+  border-radius: 20px;
+  --snow-paper-fade: rgba(253, 254, 255, 0.94);
+  background: rgba(253, 254, 255, 0.90);
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  box-shadow:
+    0 18px 46px -18px rgba(28, 50, 72, 0.09),
+    0 1px 3px rgba(28, 50, 72, 0.03),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  overflow: hidden;
+  transition:
+    background-color 0.45s ease,
+    border-color 0.3s ease,
+    box-shadow 0.35s var(--spring-ease);
+}
+
+.snow-editor-host::before,
+.snow-editor-host::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 18px;
+  pointer-events: none;
+  z-index: 12;
+}
+
+.snow-editor-host::before {
+  top: 0;
+  background: linear-gradient(180deg, var(--snow-paper-fade) 0%, transparent 100%);
+}
+
+.snow-editor-host::after {
+  bottom: 0;
+  background: linear-gradient(0deg, var(--snow-paper-fade) 0%, transparent 100%);
+}
+
+.snow-editor-host.snow-editor-compact {
+  height: 420px;
+}
+
+.snow-editor-host[data-editor-category="essay"] {
+  --snow-paper-fade: rgba(255, 253, 249, 0.96);
+  background: rgba(255, 253, 249, 0.92);
+}
+
+.snow-editor-host[data-editor-category="private"] {
+  --snow-paper-fade: rgba(250, 248, 255, 0.96);
+  background: rgba(250, 248, 255, 0.92);
+}
+
+.snow-editor-host:focus-within {
+  border-color: rgba(72, 158, 178, 0.48);
+  box-shadow:
+    0 0 0 3px rgba(72, 158, 178, 0.14),
+    0 20px 52px -18px rgba(28, 50, 72, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+/* CodeMirror 6 Core Layout & Typography inside .snow-editor-host */
+.snow-editor-host .cm-editor {
+  height: 100%;
+  background: transparent;
+  color: #22303f;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 15px;
+  line-height: 1.86;
+}
+
+.snow-editor-host[data-editor-mode="source"] .cm-editor {
+  font-family: "JetBrains Mono", "SF Mono", Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.72;
+}
+
+.snow-editor-host .cm-editor.cm-focused {
+  outline: none;
+}
+
+.snow-editor-host .cm-scroller {
+  position: relative;
+  overflow: auto;
+  font-family: inherit;
+  line-height: inherit;
+}
+
+.snow-editor-host .cm-content {
+  padding: 1.65rem 1.75rem 3.5rem;
+  min-height: 100%;
+  caret-color: #2b7f95;
+}
+
+.studio-workspace-grid[data-layout="live"] .snow-editor-host .cm-content {
+  max-width: 76ch;
+  margin: 0 auto;
+  padding: 2rem 2.25rem 4.5rem;
+}
+
+.snow-editor-host.cm-snow-typewriter-mode .cm-content {
+  padding-top: 28%;
+  padding-bottom: 46%;
+}
+
+.snow-editor-host .cm-line {
+  padding: 1px 2px;
+  transition: opacity 0.28s ease;
+}
+
+.snow-editor-host .cm-placeholder {
+  color: #93a4b6;
+  font-style: normal;
+}
+
+.snow-editor-host .cm-selectionBackground,
+.snow-editor-host ::selection {
+  background: rgba(72, 158, 178, 0.22) !important;
+}
+
+/* Smooth Gliding Caret (Incipit-style) */
+.snow-editor-host .cm-editor.cm-snow-caret-hidden .cm-content {
+  caret-color: transparent !important;
+}
+
+.snow-editor-host .cm-editor.cm-snow-caret-hidden .cm-cursor {
+  border-left-color: transparent !important;
+}
+
+.cm-snow-smooth-caret {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 15;
+  opacity: 0;
+  background: linear-gradient(180deg, #2b7f95 0%, #e59352 100%);
+  box-shadow: 0 0 8px rgba(43, 127, 149, 0.42);
+  will-change: transform, height, opacity;
+  transition:
+    transform 88ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 110ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 120ms ease;
+}
+
+.cm-snow-smooth-caret.is-visible {
+  opacity: 1;
+}
+
+.cm-snow-smooth-caret.is-idle {
+  animation: snowCaretBreath 1.5s ease-in-out infinite;
+}
+
+@keyframes snowCaretBreath {
+  0%, 100% { opacity: 0.96; }
+  50% { opacity: 0.24; }
+}
+
+/* Focus Paragraph Mode */
+.snow-editor-host.cm-snow-focus-mode .cm-line {
+  opacity: 0.34;
+}
+
+.snow-editor-host.cm-snow-focus-mode .cm-line:hover {
+  opacity: 0.78;
+}
+
+.snow-editor-host.cm-snow-focus-mode .cm-line.cm-snow-focus-active {
+  opacity: 1;
+}
+
+/* Live-Shaping Typography Elements */
+.snow-editor-host .cm-snow-syntax-mark {
+  color: rgba(43, 127, 149, 0.56);
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace;
+  font-size: 0.85em;
+  font-weight: 500;
+}
+
+.snow-editor-host .cm-snow-h {
+  font-weight: 700;
+  color: #13202d;
+  letter-spacing: -0.02em;
+  line-height: 1.42;
+}
+
+.snow-editor-host[data-editor-category="essay"] .cm-snow-h,
+.snow-editor-host[data-editor-category="private"] .cm-snow-h {
+  font-family: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+  font-weight: 600;
+}
+
+.snow-editor-host .cm-snow-h1 { font-size: 1.65rem; padding-top: 0.55rem; padding-bottom: 0.25rem; }
+.snow-editor-host .cm-snow-h2 { font-size: 1.35rem; padding-top: 0.65rem; padding-bottom: 0.2rem; }
+.snow-editor-host .cm-snow-h3 { font-size: 1.14rem; padding-top: 0.45rem; padding-bottom: 0.15rem; color: #1d2d3d; }
+.snow-editor-host .cm-snow-h4,
+.snow-editor-host .cm-snow-h5,
+.snow-editor-host .cm-snow-h6 { font-size: 1.02rem; padding-top: 0.3rem; color: #2b3f52; }
+
+.snow-editor-host .cm-snow-strong { font-weight: 700; color: #13202d; }
+.snow-editor-host .cm-snow-em { font-style: italic; color: #2d4054; }
+.snow-editor-host .cm-snow-strike { text-decoration: line-through; color: #7b8ea3; }
+
+.snow-editor-host .cm-snow-inline-code {
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace;
+  font-size: 0.86em;
+  padding: 0.12em 0.42em;
+  border-radius: 6px;
+  background: rgba(232, 241, 248, 0.88);
+  border: 1px solid rgba(145, 178, 202, 0.32);
+  color: #1b5e73;
+}
+
+.snow-editor-host .cm-snow-link {
+  color: #1f6e83;
+  text-decoration: underline;
+  text-decoration-color: rgba(43, 127, 149, 0.36);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.snow-editor-host .cm-snow-link:hover {
+  text-decoration-color: #e59352;
+}
+
+/* Blockquote (matches .prose-winter blockquote) */
+.snow-editor-host .cm-snow-quote-line {
+  border-left: 3px solid #e59352;
+  background: linear-gradient(90deg, rgba(246, 194, 142, 0.13), rgba(255, 255, 255, 0.42));
+  padding-left: 1rem !important;
+  padding-right: 0.85rem !important;
+  color: #364759;
+}
+.snow-editor-host .cm-snow-quote-first {
+  border-top-right-radius: 10px;
+  padding-top: 0.4rem !important;
+}
+.snow-editor-host .cm-snow-quote-last {
+  border-bottom-right-radius: 10px;
+  padding-bottom: 0.4rem !important;
+}
+
+/* Bullet Dot & Interactive Task Checkboxes */
+.cm-snow-bullet-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #2b7f95;
+  vertical-align: 0.14em;
+  margin-right: 0.3rem;
+}
+
+.cm-snow-list-mark {
+  color: #2b7f95;
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace;
+  font-weight: 600;
+}
+
+.cm-snow-task-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-right: 0.35rem;
+  vertical-align: -0.15em;
+  border-radius: 5px;
+  border: 1.5px solid rgba(43, 127, 149, 0.45);
+  background: rgba(255, 255, 255, 0.92);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s var(--spring-bounce), background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.cm-snow-task-box:hover {
+  border-color: #2b7f95;
+  transform: scale(1.1);
+}
+
+.cm-snow-task-box.is-checked {
+  background: linear-gradient(135deg, #2b7f95, #489eb2);
+  border-color: #2b7f95;
+  box-shadow: 0 2px 6px rgba(43, 127, 149, 0.3);
+}
+
+.cm-snow-task-done {
+  text-decoration: line-through;
+  text-decoration-color: rgba(123, 142, 163, 0.52);
+  color: #7b8ea3;
+}
+
+/* Horizontal Rule */
+.cm-snow-hr-line {
+  padding-top: 0.45rem !important;
+  padding-bottom: 0.45rem !important;
+}
+
+.cm-snow-hr-bar {
+  display: inline-block;
+  width: 100%;
+  height: 1.5px;
+  vertical-align: middle;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(72, 158, 178, 0.38) 22%, rgba(229, 147, 82, 0.38) 78%, transparent);
+}
+
+/* Frosted Code Fence inside Live Editor (matches .frosted-code-block) */
+.snow-editor-host .cm-snow-code-line {
+  background: rgba(241, 246, 251, 0.94);
+  border-left: 1px solid rgba(146, 179, 202, 0.34);
+  border-right: 1px solid rgba(146, 179, 202, 0.34);
+  padding-left: 1rem !important;
+  padding-right: 1rem !important;
+  font-family: "JetBrains Mono", "SF Mono", Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.snow-editor-host .cm-snow-code-first {
+  border-top: 1px solid rgba(146, 179, 202, 0.34);
+  border-top-left-radius: 14px;
+  border-top-right-radius: 14px;
+  background: rgba(252, 254, 255, 0.92);
+  padding-top: 0.45rem !important;
+  padding-bottom: 0.38rem !important;
+  border-bottom: 1px solid rgba(146, 179, 202, 0.22);
+}
+
+.snow-editor-host .cm-snow-code-last {
+  border-bottom: 1px solid rgba(146, 179, 202, 0.34);
+  border-bottom-left-radius: 14px;
+  border-bottom-right-radius: 14px;
+  padding-bottom: 0.4rem !important;
+}
+
+.cm-snow-fence-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  font-size: 11.5px;
+  user-select: none;
+}
+
+.cm-snow-fence-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cm-snow-fence-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+}
+.cm-snow-fence-dot.dot-0 { background: rgba(148, 163, 184, 0.72); }
+.cm-snow-fence-dot.dot-1 { background: rgba(245, 180, 108, 0.85); }
+.cm-snow-fence-dot.dot-2 { background: rgba(72, 168, 192, 0.85); }
+
+.cm-snow-fence-label {
+  color: #4a5b6d;
+  font-weight: 500;
+}
+
+.cm-snow-fence-lang {
+  margin-left: auto;
+  padding: 0.08rem 0.45rem;
+  border-radius: 6px;
+  background: rgba(43, 127, 149, 0.1);
+  color: #1b697e;
+  font-size: 10.5px;
+}
+
+.cm-snow-fence-footer {
+  display: inline-block;
+  height: 4px;
+}
+
+/* Inline Image Preview Card */
+.cm-snow-img-source-muted {
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace;
+  font-size: 11.5px;
+  color: #8ea2b5;
+}
+
+.cm-snow-img-preview {
+  margin: 0.5rem 0 0.85rem;
+  padding: 0.4rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 12px 28px -12px rgba(28, 50, 72, 0.14);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+}
+
+.cm-snow-img-thumb {
+  max-width: min(100%, 460px);
+  max-height: 260px;
+  border-radius: 12px;
+  object-fit: contain;
+  display: block;
+}
+
+.cm-snow-img-caption {
+  margin-top: 0.35rem;
+  font-size: 11.5px;
+  color: #64748b;
+}
+
+/* GFM Table Lines */
+.snow-editor-host .cm-snow-table-header {
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace;
+  font-size: 12.5px;
+  font-weight: 600;
+  background: rgba(232, 241, 248, 0.65);
+  border-radius: 6px 6px 0 0;
+  padding-left: 0.6rem !important;
+}
+
+.snow-editor-host .cm-snow-table-row {
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace;
+  font-size: 12.5px;
+  background: rgba(255, 255, 255, 0.6);
+  padding-left: 0.6rem !important;
+}
+
+.snow-editor-host .cm-snow-table-sep {
+  color: rgba(100, 116, 139, 0.55);
+  font-size: 11px;
+  background: rgba(240, 246, 251, 0.45);
+}
+
+/* Liquid-Glass Slash Command Menu */
+.snow-slash-menu {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  width: 244px;
+  padding: 0.35rem;
+  border-radius: 18px;
+  background: rgba(252, 254, 255, 0.94);
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 20px 48px -14px rgba(24, 48, 72, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.18s var(--spring-ease), visibility 0.18s ease;
+}
+
+.snow-slash-menu.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.snow-slash-header {
+  padding: 0.25rem 0.55rem 0.35rem;
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace;
+  font-size: 10px;
+  color: #7b8ea3;
+  border-bottom: 1px solid rgba(146, 179, 202, 0.2);
+  margin-bottom: 0.25rem;
+}
+
+.snow-slash-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.42rem 0.6rem;
+  border-radius: 11px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.18s var(--spring-ease);
+}
+
+.snow-slash-item.is-active {
+  background: linear-gradient(90deg, rgba(43, 127, 149, 0.13), rgba(229, 147, 82, 0.06));
+  box-shadow: inset 2.5px 0 0 #2b7f95;
+  transform: translateX(2px);
+}
+
+.snow-slash-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1a2430;
+}
+
+.snow-slash-desc {
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace;
+  font-size: 10.5px;
+  color: #6b7f94;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-snow-smooth-caret {
+    display: none;
+  }
+  .snow-editor-host .cm-line {
+    transition: none;
+  }
+}
+
 /* Classic Linux Terminal Overlay (Alt+L) */
 .linux-term-backdrop {
   position: fixed;
