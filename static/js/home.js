@@ -31,11 +31,26 @@
     readout.append(dot, text);
   }
 
+  function setHeatmapLevelReadout(readout, level, dayCount) {
+    if (!readout) return;
+    readout.textContent = "";
+    const dot = document.createElement("span");
+    dot.className = `inline-block w-2 h-2 rounded-full ${level === 4 ? "bg-[#e59352]" : "bg-[#3894aa]"}`;
+    const text = document.createElement("span");
+    const strong = document.createElement("strong");
+    strong.textContent = String(dayCount);
+    text.append(`活跃度 Lv.${level} · 共 `, strong, " 天（点击图例固定/取消）");
+    readout.append(dot, text);
+  }
+
   function renderHeatmap() {
+    const card = document.getElementById("heatmapCard");
     const grid = document.getElementById("heatmapGrid");
     const readout = document.getElementById("heatmapReadout");
     const badge = document.getElementById("heatmapTotalBadge");
     const monthsRow = document.getElementById("heatmapMonths");
+    const tooltip = document.getElementById("heatmapTooltip");
+    const legendBtns = Array.from(document.querySelectorAll(".heat-legend-btn"));
     if (!grid) return;
 
     const liveData = loadLiveHeatmapData();
@@ -71,26 +86,124 @@
       "linear-gradient(135deg, #2b7f95 0%, #e59352 100%)"
     ];
 
+    const levelCounts = [0, 0, 0, 0, 0];
     const frag = document.createDocumentFragment();
     let latestActive = null;
-    days.forEach((d) => {
+
+    function showTooltip(cell, dateStr, count, level) {
+      if (!tooltip || !card) return;
+      tooltip.textContent = "";
+      const dot = document.createElement("span");
+      dot.className = `inline-block w-1.5 h-1.5 rounded-full ${level === 4 ? "bg-[#e59352]" : (level === 0 ? "bg-slate-300" : "bg-[#2b7f95]")}`;
+      const label = document.createElement("span");
+      label.textContent = `${dateStr} · ${count} 次提交`;
+      tooltip.append(dot, label);
+
+      const cardRect = card.getBoundingClientRect();
+      const cellRect = cell.getBoundingClientRect();
+      const tipW = tooltip.offsetWidth || 140;
+      const rawX = cellRect.left - cardRect.left + cellRect.width / 2 - tipW / 2;
+      const clampedX = Math.max(12, Math.min(cardRect.width - tipW - 12, rawX));
+      const y = Math.max(8, cellRect.top - cardRect.top - 34);
+
+      tooltip.style.transform = `translate3d(${clampedX.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(1)`;
+      tooltip.classList.add("is-visible");
+      tooltip.setAttribute("aria-hidden", "false");
+    }
+
+    function hideTooltip() {
+      if (!tooltip) return;
+      tooltip.classList.remove("is-visible");
+      tooltip.setAttribute("aria-hidden", "true");
+    }
+
+    days.forEach((d, idx) => {
       const level = Math.min(4, Math.max(0, d.level || 0));
+      levelCounts[level] += 1;
       if (d.count > 0) latestActive = { ...d, level };
       const cell = document.createElement("button");
       cell.type = "button";
       cell.className = "heat-cell w-[11px] h-[11px] rounded-[3px] focus:outline-none";
+      cell.dataset.level = String(level);
+      const col = Math.floor(idx / 7);
+      cell.style.setProperty("--heat-delay", `${Math.min(540, col * 10)}ms`);
       cell.setAttribute("aria-label", `${d.date}: ${d.count} contributions`);
       cell.style.background = colors[level];
-      const show = () => setHeatmapReadout(readout, d.date, d.count, level);
-      cell.addEventListener("pointerenter", show);
-      cell.addEventListener("click", show);
+
+      const activate = () => {
+        setHeatmapReadout(readout, d.date, d.count, level);
+        showTooltip(cell, d.date, d.count, level);
+      };
+      cell.addEventListener("pointerenter", activate);
+      cell.addEventListener("focus", activate);
+      cell.addEventListener("click", activate);
       frag.appendChild(cell);
+    });
+
+    grid.addEventListener("pointerleave", hideTooltip);
+    grid.addEventListener("focusout", (e) => {
+      if (!grid.contains(e.relatedTarget)) hideTooltip();
+    });
+
+    // Interactive legend spotlight (hover previews, click pins/unpins)
+    let pinnedLevel = null;
+    function applySpotlight(lvl) {
+      if (lvl === null || lvl === undefined) {
+        delete grid.dataset.spotlightLevel;
+        legendBtns.forEach((b) => {
+          b.classList.remove("is-active");
+          b.setAttribute("aria-pressed", "false");
+        });
+        if (latestActive) setHeatmapReadout(readout, latestActive.date, latestActive.count, latestActive.level);
+      } else {
+        grid.dataset.spotlightLevel = String(lvl);
+        legendBtns.forEach((b) => {
+          const isMatch = Number(b.dataset.heatLevel) === lvl;
+          b.classList.toggle("is-active", isMatch);
+          b.setAttribute("aria-pressed", isMatch ? "true" : "false");
+        });
+        setHeatmapLevelReadout(readout, lvl, levelCounts[lvl] || 0);
+      }
+    }
+
+    legendBtns.forEach((btn) => {
+      const lvl = Number(btn.dataset.heatLevel);
+      btn.addEventListener("pointerenter", () => {
+        if (pinnedLevel === null) applySpotlight(lvl);
+      });
+      btn.addEventListener("pointerleave", () => {
+        if (pinnedLevel === null) applySpotlight(null);
+      });
+      btn.addEventListener("click", () => {
+        pinnedLevel = pinnedLevel === lvl ? null : lvl;
+        applySpotlight(pinnedLevel);
+      });
     });
 
     if (latestActive) setHeatmapReadout(readout, latestActive.date, latestActive.count, latestActive.level);
 
     grid.textContent = "";
     grid.appendChild(frag);
+
+    // Column-by-column frost crystallization wave when scrolled into view
+    const reduceMotion = Boolean(
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+    if (!reduceMotion && typeof IntersectionObserver !== "undefined") {
+      grid.classList.add("heatmap-wave-pending");
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            io.disconnect();
+            grid.classList.remove("heatmap-wave-pending");
+            grid.classList.add("heatmap-wave-active");
+            setTimeout(() => grid.classList.remove("heatmap-wave-active"), 1100);
+          }
+        },
+        { threshold: 0.15 }
+      );
+      io.observe(grid);
+    }
   }
 
   function applyStreamFilters() {
