@@ -113,6 +113,8 @@ body.reading-quiet-mode .ambient-snow-canvas {
 .liquid-glass-interactive {
   --mx: 50%;
   --my: 0%;
+  --glass-angle: 130deg;
+  --glass-prox: 0;
   overflow: hidden;
 }
 
@@ -122,15 +124,22 @@ body.reading-quiet-mode .ambient-snow-canvas {
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: radial-gradient(
-    420px circle at var(--mx) var(--my),
-    rgba(255, 255, 255, 0.55) 0%,
-    rgba(246, 196, 146, 0.09) 28%,
-    rgba(84, 172, 194, 0.07) 52%,
-    transparent 74%
-  );
-  opacity: 0;
-  transition: opacity 0.4s ease;
+  background:
+    radial-gradient(
+      180px circle at var(--mx) var(--my),
+      rgba(255, 255, 255, 0.72) 0%,
+      rgba(255, 255, 255, 0.22) 34%,
+      transparent 70%
+    ),
+    radial-gradient(
+      460px circle at var(--mx) var(--my),
+      rgba(255, 255, 255, 0.42) 0%,
+      rgba(246, 196, 146, 0.13) 30%,
+      rgba(84, 172, 194, 0.10) 56%,
+      transparent 78%
+    );
+  opacity: calc(var(--glass-prox) * 0.65);
+  transition: opacity 0.42s var(--spring-ease);
   z-index: 0;
 }
 
@@ -143,26 +152,34 @@ body.reading-quiet-mode .ambient-snow-canvas {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  padding: 1px;
+  padding: 1.2px;
   pointer-events: none;
-  background: linear-gradient(
-    130deg,
-    rgba(255, 255, 255, 0.96) 0%,
-    rgba(245, 179, 118, 0.42) 26%,
-    rgba(255, 255, 255, 0.35) 52%,
-    rgba(76, 168, 191, 0.44) 82%,
-    rgba(255, 255, 255, 0.88) 100%
-  );
+  background:
+    radial-gradient(
+      260px circle at var(--mx) var(--my),
+      rgba(255, 255, 255, 0.98) 0%,
+      rgba(245, 179, 118, 0.56) 32%,
+      rgba(76, 168, 191, 0.52) 64%,
+      transparent 84%
+    ),
+    linear-gradient(
+      var(--glass-angle),
+      rgba(255, 255, 255, 0.96) 0%,
+      rgba(245, 179, 118, 0.42) 26%,
+      rgba(255, 255, 255, 0.35) 52%,
+      rgba(76, 168, 191, 0.46) 82%,
+      rgba(255, 255, 255, 0.9) 100%
+    );
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  opacity: 0.55;
-  transition: opacity 0.4s ease;
+  opacity: calc(0.52 + var(--glass-prox) * 0.38);
+  transition: opacity 0.4s var(--spring-ease);
   z-index: 1;
 }
 
 .liquid-glass-interactive:hover::after {
-  opacity: 0.95;
+  opacity: 1;
 }
 
 /* Keep lift cards on a permanent compositor layer so hovering doesn't promote/demote the layer
