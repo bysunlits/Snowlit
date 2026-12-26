@@ -157,10 +157,11 @@
   </button>
 
   <!-- Tactile Liquid Glass Toast Notification -->
-  <div id="glassToast" class="fixed bottom-20 right-5 sm:right-6 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
-    <div class="liquid-glass rounded-full px-4 py-2 text-xs font-medium text-slate-800 shadow-lg flex items-center gap-2" style="background: rgba(255,255,255,0.90);">
-      <span class="w-2 h-2 rounded-full bg-[#2b7f95]"></span>
+  <div id="glassToast" role="status" aria-live="polite" class="glass-toast-wrap fixed bottom-20 right-5 sm:right-6 z-50">
+    <div id="glassToastCard" class="glass-toast-card liquid-glass relative overflow-hidden rounded-full px-4 py-2 text-xs font-medium text-slate-800 shadow-lg flex items-center gap-2 cursor-pointer select-none" title="点击关闭通知" style="background: rgba(255,255,255,0.92);">
+      <span id="glassToastDot" class="glass-toast-dot w-2 h-2 rounded-full bg-[#2b7f95] shrink-0"></span>
       <span id="glassToastMsg"></span>
+      <span id="glassToastBar" class="glass-toast-bar" aria-hidden="true"></span>
     </div>
   </div>
 

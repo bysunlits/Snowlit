@@ -553,6 +553,89 @@ input[type="range"].glass-slider::-webkit-slider-thumb:hover {
   animation: gentleRise 0.52s var(--spring-ease) forwards;
 }
 
+/* Tactile Liquid Glass Toast Capsule */
+.glass-toast-wrap {
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, 14px, 0) scale(0.94);
+  transition:
+    opacity 0.28s var(--spring-ease),
+    transform 0.42s var(--spring-bounce);
+}
+
+.glass-toast-wrap.is-visible {
+  pointer-events: auto;
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.glass-toast-card {
+  transition: transform 0.24s var(--spring-bounce), box-shadow 0.25s ease;
+}
+
+.glass-toast-card:hover {
+  transform: translateY(-2px);
+}
+
+.glass-toast-card:active {
+  transform: scale(0.97);
+}
+
+@keyframes toastPop {
+  0% { transform: scale(0.95); }
+  55% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+
+.glass-toast-card.is-pulsing {
+  animation: toastPop 0.34s var(--spring-ease);
+}
+
+.glass-toast-dot {
+  box-shadow: 0 0 0 3px rgba(43, 127, 149, 0.16);
+  animation: quorumPulse 2s ease-in-out infinite;
+}
+
+.glass-toast-wrap[data-tone="warm"] .glass-toast-dot {
+  background: #e59352;
+  box-shadow: 0 0 0 3px rgba(229, 147, 82, 0.2);
+}
+
+.glass-toast-wrap[data-tone="error"] .glass-toast-dot {
+  background: #dc666c;
+  box-shadow: 0 0 0 3px rgba(220, 102, 108, 0.2);
+}
+
+.glass-toast-bar {
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0;
+  height: 2px;
+  border-radius: 999px;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #2b7f95 0%, #58b4c8 65%, #e59352 100%);
+  opacity: 0.72;
+}
+
+.glass-toast-wrap[data-tone="warm"] .glass-toast-bar {
+  background: linear-gradient(90deg, #e59352 0%, #f1b77d 100%);
+}
+
+.glass-toast-wrap[data-tone="error"] .glass-toast-bar {
+  background: linear-gradient(90deg, #dc666c 0%, #e59352 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-toast-wrap {
+    transition: opacity 0.15s ease;
+  }
+  .glass-toast-dot,
+  .glass-toast-card.is-pulsing {
+    animation: none;
+  }
+}
+
 /* Rotating motto (typewriter). Reserve one line height so erasing never collapses
    to zero, while single-line mottos stay single-line without trailing blank space. */
 .motto-rotator {

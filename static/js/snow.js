@@ -3,19 +3,96 @@
   const pageMode = document.body.dataset.page || "hero";
   let snowMotesActive = true;
   let toastTimer = null;
+  let toastRemaining = 0;
+  let toastStartedAt = 0;
+  let toastBound = false;
 
-  window.showToast = function showToast(msg) {
+  function hideToast() {
     const wrap = document.getElementById("glassToast");
+    if (!wrap) return;
+    if (toastTimer) {
+      clearTimeout(toastTimer);
+      toastTimer = null;
+    }
+    wrap.classList.remove("is-visible");
+  }
+
+  function startToastCountdown(ms) {
+    const bar = document.getElementById("glassToastBar");
+    toastRemaining = Math.max(200, ms);
+    toastStartedAt = Date.now();
+    if (bar) {
+      bar.style.transition = "none";
+      bar.style.transform = `scaleX(${(toastRemaining / 2800).toFixed(3)})`;
+      void bar.offsetWidth;
+      bar.style.transition = `transform ${toastRemaining}ms linear`;
+      bar.style.transform = "scaleX(0)";
+    }
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, toastRemaining);
+  }
+
+  function ensureToastInteractions() {
+    if (toastBound) return;
+    const card = document.getElementById("glassToastCard");
+    if (!card) return;
+    toastBound = true;
+
+    card.addEventListener("click", hideToast);
+    card.addEventListener("pointerenter", () => {
+      if (!toastTimer) return;
+      const elapsed = Date.now() - toastStartedAt;
+      toastRemaining = Math.max(300, toastRemaining - elapsed);
+      clearTimeout(toastTimer);
+      toastTimer = null;
+      const bar = document.getElementById("glassToastBar");
+      if (bar) {
+        const computed = window.getComputedStyle(bar).transform;
+        bar.style.transition = "none";
+        bar.style.transform = computed && computed !== "none" ? computed : "scaleX(0.5)";
+      }
+    });
+    card.addEventListener("pointerleave", () => {
+      const wrap = document.getElementById("glassToast");
+      if (wrap && wrap.classList.contains("is-visible") && !toastTimer) {
+        startToastCountdown(toastRemaining);
+      }
+    });
+  }
+
+  window.showToast = function showToast(msg, options = {}) {
+    const wrap = document.getElementById("glassToast");
+    const card = document.getElementById("glassToastCard");
     const text = document.getElementById("glassToastMsg");
     if (!wrap || !text) return;
+    ensureToastInteractions();
+
+    const tone = typeof options === "string" ? options : (options && options.tone) || "info";
+    const duration = (options && Number(options.duration)) || 2800;
+    const alreadyVisible = wrap.classList.contains("is-visible");
+
+    wrap.dataset.tone = tone;
     text.textContent = String(msg);
-    wrap.classList.remove("opacity-0", "translate-y-3");
-    wrap.classList.add("opacity-100", "translate-y-0");
+    wrap.classList.add("is-visible");
+
+    if (card && alreadyVisible) {
+      card.classList.remove("is-pulsing");
+      void card.offsetWidth;
+      card.classList.add("is-pulsing");
+    }
+
+    const bar = document.getElementById("glassToastBar");
+    if (bar) {
+      bar.style.transition = "none";
+      bar.style.transform = "scaleX(1)";
+      void bar.offsetWidth;
+      bar.style.transition = `transform ${duration}ms linear`;
+      bar.style.transform = "scaleX(0)";
+    }
+    toastRemaining = duration;
+    toastStartedAt = Date.now();
     if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      wrap.classList.add("opacity-0", "translate-y-3");
-      wrap.classList.remove("opacity-100", "translate-y-0");
-    }, 2600);
+    toastTimer = setTimeout(hideToast, duration);
   };
 
   function initFrostSplash() {
