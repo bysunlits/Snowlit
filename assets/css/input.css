@@ -520,14 +520,116 @@ input[type="range"].glass-slider::-webkit-slider-thumb:hover {
   transform: scale(1.16);
 }
 
-/* Heatmap Cell Transition */
+/* Heatmap Cell Transition, Wave Crystallization & Spotlight */
 .heat-cell {
-  transition: transform 0.18s var(--spring-bounce), background-color 0.35s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s var(--spring-bounce),
+    opacity 0.28s ease,
+    background-color 0.35s ease,
+    box-shadow 0.22s ease;
 }
-.heat-cell:hover {
-  transform: scale(1.38);
+.heat-cell:hover,
+.heat-cell:focus-visible {
+  transform: scale(1.42);
   z-index: 10;
-  box-shadow: 0 3px 10px rgba(43, 127, 149, 0.32);
+  box-shadow: 0 3px 10px rgba(43, 127, 149, 0.36);
+}
+
+@keyframes heatCrystalWave {
+  0% {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.heatmap-wave-pending .heat-cell {
+  opacity: 0;
+  transform: scale(0.45);
+}
+
+.heatmap-wave-active .heat-cell {
+  animation: heatCrystalWave 0.44s var(--spring-ease) var(--heat-delay, 0ms) both;
+}
+
+#heatmapGrid[data-spotlight-level] .heat-cell {
+  opacity: 0.18;
+  transform: scale(0.88);
+}
+
+#heatmapGrid[data-spotlight-level="0"] .heat-cell[data-level="0"],
+#heatmapGrid[data-spotlight-level="1"] .heat-cell[data-level="1"],
+#heatmapGrid[data-spotlight-level="2"] .heat-cell[data-level="2"],
+#heatmapGrid[data-spotlight-level="3"] .heat-cell[data-level="3"],
+#heatmapGrid[data-spotlight-level="4"] .heat-cell[data-level="4"] {
+  opacity: 1;
+  transform: scale(1.18);
+  box-shadow: 0 2px 8px rgba(43, 127, 149, 0.32);
+}
+
+.heat-legend-btn {
+  cursor: pointer;
+  transition: transform 0.22s var(--spring-bounce), box-shadow 0.22s ease;
+}
+.heat-legend-btn:hover {
+  transform: scale(1.3);
+}
+.heat-legend-btn.is-active {
+  transform: scale(1.28);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.95), 0 0 0 3.5px rgba(43, 127, 149, 0.55);
+}
+
+.heatmap-tooltip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  pointer-events: none;
+  opacity: 0;
+  padding: 0.35rem 0.65rem;
+  border-radius: 9999px;
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace;
+  font-size: 11px;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: #1a2430;
+  background: rgba(254, 255, 255, 0.92);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 10px 26px -8px rgba(26, 52, 74, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transform: translate3d(0, 0, 0) scale(0.94);
+  transition:
+    transform 0.24s var(--spring-ease),
+    opacity 0.18s ease;
+}
+
+.heatmap-tooltip.is-visible {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heatmap-wave-pending .heat-cell,
+  .heatmap-wave-active .heat-cell {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+  .heatmap-tooltip {
+    transition: opacity 0.12s ease;
+  }
 }
 
 @keyframes quorumPulse {
