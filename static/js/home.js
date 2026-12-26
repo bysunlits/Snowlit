@@ -93,7 +93,36 @@
     grid.appendChild(frag);
   }
 
-  function applyStreamFilters() {
+  const reduceMotion = Boolean(
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+  let hasFilteredOnce = false;
+
+  function positionCatTabSlider(instant = false) {
+    const tabsWrap = document.getElementById("streamCategoryTabs");
+    const slider = document.getElementById("catTabSlider");
+    if (!tabsWrap || !slider) return;
+    const activeBtn = tabsWrap.querySelector(`.cat-tab-btn[data-cat="${state.streamCategory}"]`);
+    if (!activeBtn) return;
+
+    slider.dataset.tone = state.streamCategory;
+    if (instant) {
+      const prev = slider.style.transition;
+      slider.style.transition = "none";
+      slider.style.width = `${activeBtn.offsetWidth}px`;
+      slider.style.transform = `translate3d(${activeBtn.offsetLeft}px, 0, 0)`;
+      slider.style.opacity = "1";
+      void slider.offsetWidth;
+      slider.style.transition = prev;
+    } else {
+      slider.style.width = `${activeBtn.offsetWidth}px`;
+      slider.style.transform = `translate3d(${activeBtn.offsetLeft}px, 0, 0)`;
+      slider.style.opacity = "1";
+    }
+    tabsWrap.classList.add("cat-tabs-ready");
+  }
+
+  function applyStreamFilters(animate = true) {
     const cards = document.querySelectorAll(".article-stream-card");
     const emptyEl = document.getElementById("emptyStreamState");
     const tagBar = document.getElementById("activeTagBar");
@@ -105,7 +134,9 @@
       btn.classList.toggle("text-slate-900", active);
       btn.classList.toggle("shadow-sm", active);
       btn.classList.toggle("text-slate-600", !active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
     });
+    positionCatTabSlider(!hasFilteredOnce);
 
     if (tagBar && tagName) {
       if (state.streamTag) {
@@ -118,6 +149,12 @@
       }
     }
 
+    const activeTagLower = state.streamTag ? state.streamTag.toLowerCase() : "";
+    document.querySelectorAll(".tag-pill-trigger").forEach((btn) => {
+      const isMatch = Boolean(activeTagLower && (btn.dataset.filterTag || "").toLowerCase() === activeTagLower);
+      btn.classList.toggle("is-tag-active", isMatch);
+    });
+
     const q = state.streamQuery.trim().toLowerCase();
     let visibleCount = 0;
 
@@ -128,23 +165,41 @@
 
       let visible = true;
       if (state.streamCategory !== "all" && cat !== state.streamCategory) visible = false;
-      if (state.streamTag && !tags.includes(state.streamTag.toLowerCase())) visible = false;
+      if (activeTagLower && !tags.includes(activeTagLower)) visible = false;
       if (q && !hay.includes(q)) visible = false;
 
       card.classList.toggle("hidden", !visible);
-      if (visible) visibleCount++;
+      if (visible) {
+        if (animate && hasFilteredOnce && !reduceMotion) {
+          card.classList.remove("stream-filter-enter");
+          card.style.animationDelay = `${Math.min(180, visibleCount * 36)}ms`;
+          void card.offsetWidth;
+          card.classList.add("stream-filter-enter");
+        }
+        visibleCount++;
+      } else {
+        card.classList.remove("stream-filter-enter");
+        card.style.animationDelay = "";
+      }
     });
 
     if (emptyEl) {
       emptyEl.classList.toggle("hidden", visibleCount > 0);
+      if (visibleCount === 0 && hasFilteredOnce && !reduceMotion) {
+        emptyEl.classList.remove("stream-filter-enter");
+        void emptyEl.offsetWidth;
+        emptyEl.classList.add("stream-filter-enter");
+      }
     }
+
+    hasFilteredOnce = true;
   }
 
   function focusStreamOnTag(tag) {
     if (!tag) return;
     state.streamCategory = "tech";
     state.streamTag = tag;
-    applyStreamFilters();
+    applyStreamFilters(true);
     const ws = document.getElementById("writingSection");
     if (ws) ws.scrollIntoView({ behavior: "smooth" });
   }
@@ -155,17 +210,47 @@
     });
 
     const stackJump = document.getElementById("stackJumpArticlesBtn");
+    const stackBox = document.getElementById("stackInspectorBox");
+    const stackChips = Array.from(document.querySelectorAll(".stack-chip"));
     if (stackJump) state.activeStackKey = stackJump.dataset.stack || "";
 
-    document.querySelectorAll(".stack-chip").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        state.activeStackKey = chip.dataset.stack || "";
+    function selectStackChip(activeChip, animateSwap = true) {
+      stackChips.forEach((c) => {
+        const isCurrent = c === activeChip;
+        c.classList.toggle("is-selected", isCurrent);
+        c.setAttribute("aria-pressed", isCurrent ? "true" : "false");
+      });
+      if (!activeChip) return;
+      state.activeStackKey = activeChip.dataset.stack || "";
+      if (stackJump) stackJump.dataset.stack = state.activeStackKey;
+
+      const updateText = () => {
         const t = document.getElementById("stackFocusTitle");
         const d = document.getElementById("stackFocusDesc");
-        if (t) t.textContent = chip.textContent;
-        if (d) d.textContent = chip.dataset.note || "";
+        if (t) t.textContent = activeChip.textContent;
+        if (d) d.textContent = activeChip.dataset.note || "";
+      };
+
+      if (stackBox && animateSwap && !reduceMotion) {
+        stackBox.classList.add("is-swapping");
+        setTimeout(() => {
+          updateText();
+          stackBox.classList.remove("is-swapping");
+        }, 120);
+      } else {
+        updateText();
+      }
+    }
+
+    if (stackChips.length > 0) {
+      const initialChip =
+        stackChips.find((c) => (c.dataset.stack || "") === state.activeStackKey) || stackChips[0];
+      selectStackChip(initialChip, false);
+
+      stackChips.forEach((chip) => {
+        chip.addEventListener("click", () => selectStackChip(chip, true));
       });
-    });
+    }
 
     if (stackJump) {
       stackJump.addEventListener("click", () => focusStreamOnTag(state.activeStackKey));
@@ -173,8 +258,9 @@
 
     document.querySelectorAll(".cat-tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
+        if (state.streamCategory === btn.dataset.cat) return;
         state.streamCategory = btn.dataset.cat;
-        applyStreamFilters();
+        applyStreamFilters(true);
       });
     });
 
@@ -182,8 +268,9 @@
       btn.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();
-        state.streamTag = btn.dataset.filterTag;
-        applyStreamFilters();
+        const tag = btn.dataset.filterTag;
+        state.streamTag = state.streamTag === tag ? null : tag;
+        applyStreamFilters(true);
       });
     });
 
@@ -191,7 +278,7 @@
     if (clearTagBtn) {
       clearTagBtn.addEventListener("click", () => {
         state.streamTag = null;
-        applyStreamFilters();
+        applyStreamFilters(true);
       });
     }
 
@@ -199,7 +286,7 @@
     if (searchInput) {
       searchInput.addEventListener("input", (e) => {
         state.streamQuery = e.target.value;
-        applyStreamFilters();
+        applyStreamFilters(true);
       });
     }
 
@@ -210,8 +297,14 @@
         state.streamTag = null;
         state.streamQuery = "";
         if (searchInput) searchInput.value = "";
-        applyStreamFilters();
+        applyStreamFilters(true);
       });
+    }
+
+    positionCatTabSlider(true);
+    window.addEventListener("resize", () => positionCatTabSlider(true));
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => positionCatTabSlider(true)).catch(() => {});
     }
   }
 
