@@ -127,39 +127,74 @@
             </div>
           </div>
 
-          <!-- Editor Toolbar -->
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
-            <div class="flex items-center gap-2 text-xs">
-              <span class="font-mono-code text-slate-500">Markdown 正文（支持粘贴 / 拖拽图片自动上传）</span>
+          <!-- Liquid Glass Live Editor Toolbar -->
+          <div class="snow-editor-toolbar rounded-2xl px-3 py-2 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <div id="studioModeTabs" class="snow-mode-tabs" role="tablist" aria-label="编辑器视图模式">
+                <button type="button" role="tab" data-layout="live" aria-selected="true" class="snow-mode-btn is-active">实时整形</button>
+                <button type="button" role="tab" data-layout="split" aria-selected="false" class="snow-mode-btn">分屏预览</button>
+                <button type="button" role="tab" data-layout="source" aria-selected="false" class="snow-mode-btn">纯源码</button>
+              </div>
+
+              <button id="studioTypewriterBtn" type="button" aria-pressed="false" title="保持当前编辑行居中（打字机模式）" class="snow-tool-pill">
+                <span class="snow-tool-dot"></span>
+                <span>打字机</span>
+              </button>
+
+              <button id="studioFocusModeBtn" type="button" aria-pressed="false" title="柔化非当前段落，专注当下写作" class="snow-tool-pill">
+                <span class="snow-tool-dot"></span>
+                <span>专注段落</span>
+              </button>
+
+              <button id="studioCjkFormatBtn" type="button" title="自动整理中英文与数字排版间距（支持撤销）" class="snow-tool-pill">
+                <span>中英排版</span>
+              </button>
             </div>
-            <div class="flex items-center gap-2">
-              <label class="cursor-pointer px-3 py-1 rounded-full text-xs font-medium bg-white/85 hover:bg-white border border-slate-200/80 text-slate-700 shadow-sm">
-                上传图片
+
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="studioWordCountBadge" class="text-[11px] font-mono-code px-2.5 py-1 rounded-full bg-white/75 border border-white/90 text-slate-500">0 字 · ~1 min</span>
+              <label class="snow-tool-pill" title="上传本地图片（也支持直接粘贴或拖拽图片到编辑器）">
+                <span>上传图片</span>
                 <input id="studioImageUploadInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" />
               </label>
-              <span id="studioStatusText" class="text-[11px] font-mono-code text-slate-500">就绪</span>
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-mono-code text-slate-500 pl-1">
+                <span id="studioStatusDot" class="studio-status-dot w-1.5 h-1.5 rounded-full bg-[#2b7f95]"></span>
+                <span id="studioStatusText">就绪</span>
+              </span>
             </div>
           </div>
 
-          <!-- Split Markdown Editor & Rust Live Preview -->
-          <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
-            <div>
+          <!-- Adaptive Workspace: Single-Sheet Live Shaping (Incipit-style) or Split Rust Preview -->
+          <div id="studioWorkspaceGrid" data-layout="live" class="studio-workspace-grid grid grid-cols-1 gap-4">
+            <div id="studioEditorDropZone" class="studio-drop-zone relative">
+              <div id="studioEditorHost" class="snow-editor-host" data-editor-mode="live" data-editor-category="tech"></div>
               <textarea
                 id="studioMarkdown"
                 rows="22"
-                placeholder="## 1. 开始书写&#10;&#10;支持 GFM 表格、代码高亮（如 ```rust title=main.rs）以及拖拽/粘贴图片..."
-                class="w-full h-[520px] p-4 rounded-2xl font-mono-code text-[13px] leading-relaxed bg-white/85 focus:bg-white border border-slate-200/80 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#3b97ad]/30 resize-y"
+                placeholder="## 1. 开始书写&#10;&#10;输入 / 唤出快捷指令，支持所见即所得实时整形、GFM 表格、代码高亮及拖拽/粘贴图片..."
+                class="hidden w-full h-[560px] p-4 rounded-2xl font-mono-code text-[13px] leading-relaxed bg-white/85 focus:bg-white border border-slate-200/80 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#3b97ad]/30 resize-y"
               ></textarea>
+              <div class="studio-drop-overlay" aria-hidden="true">
+                <div class="liquid-glass rounded-2xl px-5 py-3 text-xs font-medium text-[#1b6e84] border border-cyan-600/30 shadow-lg">
+                  松开鼠标即可上传图片并插入当前光标处
+                </div>
+              </div>
             </div>
-            <div class="reading-sheet rounded-2xl p-5 h-[520px] overflow-y-auto">
+
+            <div id="studioPreviewPane" class="hidden reading-sheet rounded-[20px] p-5 sm:p-6 h-[560px] overflow-y-auto">
               <div class="text-[10.5px] font-mono-code text-slate-400 uppercase tracking-wider mb-3 pb-2 border-b border-slate-200/70 flex items-center justify-between">
-                <span>Rust 服务端实时预览</span>
+                <span>Rust 服务端最终渲染预览</span>
                 <span id="studioReadTimeBadge">~1 min read</span>
               </div>
               <div id="studioPreviewBody" class="prose-winter text-[14.5px]">
                 <p class="text-slate-400 text-xs">在左侧输入 Markdown 后，这里将使用与线上完全一致的 Rust 渲染器展示预览。</p>
               </div>
             </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-code text-slate-400 px-1">
+            <span>输入 <code class="px-1.5 py-0.5 rounded bg-white/75 text-[#2b7f95] border border-white">/</code> 唤出斜杠菜单 · <code class="px-1 py-0.5 rounded bg-white/75 border border-white">⌘B</code> 加粗 · <code class="px-1 py-0.5 rounded bg-white/75 border border-white">⌘I</code> 斜体 · <code class="px-1 py-0.5 rounded bg-white/75 border border-white">⌘E</code> 行内代码 · <code class="px-1 py-0.5 rounded bg-white/75 border border-white">⌘S</code> 存草稿</span>
+            <span>支持剪贴板粘贴 / 拖拽上传图片</span>
           </div>
         </section>
       </div>
@@ -171,5 +206,6 @@
 
 {% block scripts %}
   <script src="/static/js/editor-shortcuts.js" defer></script>
+  <script src="/static/vendor/snowlit-editor.bundle.js" defer></script>
   <script src="/static/js/studio.js" defer></script>
 {% endblock %}
