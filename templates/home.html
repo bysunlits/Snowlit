@@ -146,10 +146,15 @@
 
             <div class="rounded-2xl bg-white/65 border border-white/90 px-4 shadow-inner divide-y divide-slate-300/35">
               {% for project in projects %}
-              <div class="py-4">
+              <div class="project-row group/proj py-4 transition-colors">
                 <div class="flex flex-wrap items-center gap-2 mb-1.5">
                   {% if !project.url.is_empty() %}
-                  <a href="{{ project.url }}" target="_blank" rel="noopener noreferrer" class="font-mono-code text-base font-bold text-slate-900 hover:text-[#1f6e83] transition-colors">{{ project.name }}</a>
+                  <a href="{{ project.url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-mono-code text-base font-bold text-slate-900 hover:text-[#1f6e83] transition-colors">
+                    <span>{{ project.name }}</span>
+                    <svg class="w-3.5 h-3.5 text-slate-400 group-hover/proj:text-[#2b7f95] transition-transform duration-300 group-hover/proj:translate-x-0.5 group-hover/proj:-translate-y-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </a>
                   {% else %}
                   <span class="font-mono-code text-base font-bold text-slate-900">{{ project.name }}</span>
                   {% endif %}
@@ -170,9 +175,9 @@
                     {% if !project.license.is_empty() %}<span>{{ project.license }}</span>{% endif %}
                   </div>
                   {% if !project.related_tag.is_empty() %}
-                  <button type="button" data-related-tag="{{ project.related_tag }}" class="project-related-btn inline-flex items-center gap-1 font-medium text-[#247388] hover:text-[#185668] transition-colors">
+                  <button type="button" data-related-tag="{{ project.related_tag }}" class="project-related-btn group/rel inline-flex items-center gap-1 font-medium text-[#247388] hover:text-[#185668] transition-colors">
                     <span>阅读对应架构笔记</span>
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg class="w-3.5 h-3.5 transition-transform duration-300 group-hover/rel:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                   </button>
@@ -333,12 +338,18 @@
               id="streamSearchInput"
               type="search"
               placeholder="筛选标题、#标签或关键词..."
-              class="w-48 sm:w-56 pl-8 pr-3 py-2 rounded-full text-xs bg-white/70 focus:bg-white/95 border border-white/90 shadow-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#3b97ad]/35 transition-all"
+              class="stream-search-input w-48 sm:w-56 sm:focus:w-64 pl-8 pr-7 py-2 rounded-full text-xs bg-white/70 focus:bg-white/95 border border-white/90 shadow-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#3b97ad]/35 transition-all duration-300"
             />
             <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="11" cy="11" r="7"></circle>
               <path d="m20 20-3.5-3.5" stroke-linecap="round"></path>
             </svg>
+            <button
+              id="clearStreamSearchBtn"
+              type="button"
+              aria-label="清空搜索词"
+              class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-slate-200/80 hover:bg-slate-300/90 text-slate-600 text-[10px] items-center justify-center transition-colors"
+            >×</button>
           </div>
         </div>
       </div>
@@ -373,7 +384,7 @@
                   <span class="text-slate-500">{{ post.reading_minutes }} min read</span>
                   <div class="flex flex-wrap gap-1.5 ml-1">
                     {% for tag in post.tags %}
-                    <button type="button" data-filter-tag="{{ tag }}" class="tag-pill-trigger px-2 py-0.5 rounded-md bg-white/75 hover:bg-white text-slate-600 border border-slate-200/70 transition-colors">#{{ tag }}</button>
+                    <button type="button" data-filter-tag="{{ tag }}" class="tag-pill-trigger px-2 py-0.5 rounded-md bg-white/75 hover:bg-white text-slate-600 border border-slate-200/70 transition-all">#{{ tag }}</button>
                     {% endfor %}
                   </div>
                 </div>
@@ -389,9 +400,9 @@
               </div>
 
               {% if !post.code_preview.is_empty() %}
-              <a href="/posts/{{ post.slug }}" class="lg:w-[305px] shrink-0 rounded-2xl p-3.5 bg-[#f2f7fb]/90 border border-[#96b8cf]/35 shadow-inner block">
+              <a href="/posts/{{ post.slug }}" class="card-code-preview lg:w-[305px] shrink-0 rounded-2xl p-3.5 bg-[#f2f7fb]/90 border border-[#96b8cf]/35 shadow-inner block transition-all duration-300 group-hover:bg-white/95 group-hover:border-[#489eb2]/50">
                 <div class="flex items-center justify-end text-[10.5px] font-mono-code mb-1">
-                  <span class="text-[#2b7f95] group-hover:translate-x-0.5 transition-transform">阅读 →</span>
+                  <span class="text-[#2b7f95] transition-transform duration-300 group-hover:translate-x-1">阅读 →</span>
                 </div>
                 <pre class="font-mono-code text-[11px] text-[#1c596d] leading-relaxed overflow-x-auto whitespace-pre-wrap m-0">{{ post.code_preview }}</pre>
               </a>
@@ -430,9 +441,9 @@
                 </p>
                 {% endif %}
                 {% if !post.pull_quote.is_empty() %}
-                <div class="pl-3.5 border-l-2 border-[#7c6cc4]/70 text-[13px] font-serif-editorial text-slate-500 italic flex items-center justify-between gap-4">
+                <div class="card-quote-bar pl-3.5 border-l-2 border-[#7c6cc4]/70 text-[13px] font-serif-editorial text-slate-500 italic flex items-center justify-between gap-4 transition-all duration-300 group-hover:border-[#7c6cc4] group-hover:pl-4">
                   <span class="line-clamp-1">“{{ post.pull_quote }}”</span>
-                  <span class="not-italic font-sans text-xs font-medium text-[#5f4db0] shrink-0 group-hover:translate-x-0.5 transition-transform">进入树洞 →</span>
+                  <span class="not-italic font-sans text-xs font-medium text-[#5f4db0] shrink-0 transition-transform duration-300 group-hover:translate-x-1">进入树洞 →</span>
                 </div>
                 {% endif %}
               </a>
@@ -468,9 +479,9 @@
                   {{ post.summary }}
                 </p>
                 {% if !post.pull_quote.is_empty() %}
-                <div class="pl-3.5 border-l-2 border-[#e59352]/70 text-[13px] font-serif-editorial text-slate-500 italic flex items-center justify-between gap-4">
+                <div class="card-quote-bar pl-3.5 border-l-2 border-[#e59352]/70 text-[13px] font-serif-editorial text-slate-500 italic flex items-center justify-between gap-4 transition-all duration-300 group-hover:border-[#e59352] group-hover:pl-4">
                   <span class="line-clamp-1">“{{ post.pull_quote }}”</span>
-                  <span class="not-italic font-sans text-xs font-medium text-[#b56224] shrink-0 group-hover:translate-x-0.5 transition-transform">展卷细读 →</span>
+                  <span class="not-italic font-sans text-xs font-medium text-[#b56224] shrink-0 transition-transform duration-300 group-hover:translate-x-1">展卷细读 →</span>
                 </div>
                 {% endif %}
               </a>
