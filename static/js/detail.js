@@ -109,8 +109,48 @@
     });
   }
 
+  function initZenReadingMode() {
+    const btn = document.getElementById("toggleZenModeBtn");
+    const label = document.getElementById("zenModeLabel");
+    if (!btn) return;
+    const STORAGE_KEY = "snowlit_reading_zen";
+
+    function applyZen(active, notify = false) {
+      document.body.classList.toggle("reading-zen-mode", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+      if (label) label.textContent = active ? "退出专注" : "专注";
+      try {
+        localStorage.setItem(STORAGE_KEY, active ? "1" : "0");
+      } catch (_) {}
+      if (notify && window.showToast) {
+        window.showToast(active ? "已进入专注阅读模式 · 按 Z 随时退出" : "已恢复常规双栏目录视图");
+      }
+    }
+
+    try {
+      if (localStorage.getItem(STORAGE_KEY) === "1") {
+        applyZen(true, false);
+      }
+    } catch (_) {}
+
+    btn.addEventListener("click", () => {
+      applyZen(!document.body.classList.contains("reading-zen-mode"), true);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      if (e.key.toLowerCase() !== "z") return;
+      const target = e.target;
+      const tag = target && target.tagName ? target.tagName.toLowerCase() : "";
+      if (tag === "input" || tag === "textarea" || tag === "select" || (target && target.isContentEditable)) return;
+      e.preventDefault();
+      applyZen(!document.body.classList.contains("reading-zen-mode"), true);
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     initReadingProgressAndToc();
     initControls();
+    initZenReadingMode();
   });
 })();
