@@ -42,7 +42,7 @@
   function appendLine(text, className = "") {
     if (!bodyEl) return;
     const line = document.createElement("div");
-    if (className) line.className = className;
+    line.className = className ? `${className} term-line-enter` : "term-line-enter";
     line.textContent = String(text);
     bodyEl.appendChild(line);
     bodyEl.scrollTop = bodyEl.scrollHeight;
@@ -60,6 +60,7 @@
   function appendCommandEcho(cmdText) {
     if (!bodyEl) return;
     const row = document.createElement("div");
+    row.className = "term-line-enter";
     const u = document.createElement("span");
     u.className = "term-prompt-user";
     u.textContent = promptUserText();
@@ -84,15 +85,23 @@
     promptUserEl.textContent = promptUserText();
   }
 
+  function syncFabState(open) {
+    const fabBtn = document.getElementById("openTerminalFabBtn");
+    if (!fabBtn) return;
+    fabBtn.classList.toggle("is-term-open", open);
+    fabBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+
   function ensureTerminalDom() {
     if (backdropEl) return;
 
     const host = siteHost();
     backdropEl = document.createElement("div");
     backdropEl.id = "snowlitLinuxTerminal";
-    backdropEl.className = "linux-term-backdrop hidden";
+    backdropEl.className = "linux-term-backdrop";
     backdropEl.setAttribute("role", "dialog");
     backdropEl.setAttribute("aria-modal", "true");
+    backdropEl.setAttribute("aria-hidden", "true");
     backdropEl.setAttribute("aria-label", `${host} terminal`);
 
     const win = document.createElement("div");
@@ -100,14 +109,26 @@
 
     const bar = document.createElement("div");
     bar.className = "linux-term-bar";
+    const barLeft = document.createElement("div");
+    barLeft.className = "flex items-center gap-2";
+    const dotColors = ["#dc666c", "#e59352", "#489eb2"];
+    dotColors.forEach((c) => {
+      const d = document.createElement("span");
+      d.className = "inline-block w-2.5 h-2.5 rounded-full opacity-80";
+      d.style.backgroundColor = c;
+      barLeft.appendChild(d);
+    });
     const title = document.createElement("span");
+    title.className = "ml-1";
     title.textContent = `tty1 — ${host}@snow (Alt+L / Option+L)`;
+    barLeft.appendChild(title);
+
     const closeBtn = document.createElement("button");
     closeBtn.type = "button";
-    closeBtn.className = "px-2 py-0.5 rounded bg-[#21262d] hover:bg-[#30363d] text-[#c9d1d9] text-[11px]";
+    closeBtn.className = "px-2 py-0.5 rounded bg-[#21262d] hover:bg-[#30363d] text-[#c9d1d9] text-[11px] transition-colors";
     closeBtn.textContent = "ESC";
     closeBtn.addEventListener("click", closeTerminal);
-    bar.append(title, closeBtn);
+    bar.append(barLeft, closeBtn);
 
     bodyEl = document.createElement("div");
     bodyEl.className = "linux-term-body";
@@ -137,10 +158,30 @@
     inputEl.autocomplete = "off";
     inputEl.autocapitalize = "off";
     inputEl.spellcheck = false;
-    inputEl.placeholder = "type 'help' ...";
+    inputEl.placeholder = "type 'help' or click a command below ...";
 
     inputRow.append(promptWrap, inputEl);
-    win.append(bar, bodyEl, inputRow);
+
+    // Quick clickable command chips bar (XSS-safe textContent)
+    const chipsBar = document.createElement("div");
+    chipsBar.className = "linux-term-chips";
+    const quickCmds = ["help", "neofetch", "ls -l", "tree", "tags", "clear"];
+    quickCmds.forEach((cmdText) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "linux-term-chip";
+      chip.textContent = cmdText;
+      chip.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        history.push(cmdText);
+        historyIdx = history.length;
+        await executeCommand(cmdText);
+        if (inputEl) inputEl.focus();
+      });
+      chipsBar.appendChild(chip);
+    });
+
+    win.append(bar, bodyEl, inputRow, chipsBar);
     backdropEl.appendChild(win);
     document.body.appendChild(backdropEl);
 
@@ -195,17 +236,23 @@
   function openTerminal() {
     ensureTerminalDom();
     isOpen = true;
-    backdropEl.classList.remove("hidden");
+    backdropEl.setAttribute("aria-hidden", "false");
+    requestAnimationFrame(() => {
+      if (backdropEl && isOpen) backdropEl.classList.add("is-open");
+    });
     updatePrompt();
+    syncFabState(true);
     setTimeout(() => {
       if (inputEl) inputEl.focus();
-    }, 10);
+    }, 30);
   }
 
   function closeTerminal() {
     if (!backdropEl) return;
     isOpen = false;
-    backdropEl.classList.add("hidden");
+    backdropEl.classList.remove("is-open");
+    backdropEl.setAttribute("aria-hidden", "true");
+    syncFabState(false);
   }
 
   function toggleTerminal() {

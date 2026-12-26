@@ -587,43 +587,61 @@ input[type="range"].glass-slider::-webkit-slider-thumb:hover {
   @apply bg-white outline-none ring-2 ring-[#3b97ad]/30;
 }
 
-/* Classic Linux Terminal Overlay (Alt+L) */
+/* Winter-Night Frosted Glass Terminal Overlay (Alt+L) */
 .linux-term-backdrop {
   position: fixed;
   inset: 0;
   z-index: 80;
-  background: rgba(10, 15, 22, 0.48);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(12, 20, 30, 0.36);
+  backdrop-filter: blur(10px) saturate(135%);
+  -webkit-backdrop-filter: blur(10px) saturate(135%);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 1rem;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.28s var(--spring-ease), visibility 0.28s ease;
 }
 
-.linux-term-backdrop.hidden {
-  display: none;
+.linux-term-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .linux-term-window {
   width: 100%;
   max-width: 720px;
-  height: min(460px, 78vh);
-  background: #0d1117;
+  height: min(478px, 80vh);
+  background: rgba(13, 18, 26, 0.88);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
   color: #e6edf3;
-  border: 1px solid #30363d;
-  border-radius: 10px;
-  box-shadow: 0 24px 68px rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(132, 184, 208, 0.24);
+  border-radius: 16px;
+  box-shadow:
+    0 28px 72px -12px rgba(6, 14, 24, 0.58),
+    inset 0 1px 0 rgba(210, 240, 255, 0.16);
   display: flex;
   flex-direction: column;
   overflow: hidden;
   font-family: "JetBrains Mono", "SF Mono", Menlo, Monaco, Consolas, monospace;
+  transform: translate3d(0, 14px, 0) scale(0.955);
+  opacity: 0;
+  transition: transform 0.36s var(--spring-ease), opacity 0.26s ease;
+}
+
+.linux-term-backdrop.is-open .linux-term-window {
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 1;
 }
 
 .linux-term-bar {
-  background: #161b22;
-  border-bottom: 1px solid #30363d;
-  padding: 0.5rem 0.85rem;
+  background: rgba(22, 29, 40, 0.86);
+  border-bottom: 1px solid rgba(132, 184, 208, 0.14);
+  padding: 0.55rem 0.9rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -642,13 +660,28 @@ input[type="range"].glass-slider::-webkit-slider-thumb:hover {
   word-break: break-word;
 }
 
+@keyframes termLineReveal {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.term-line-enter {
+  animation: termLineReveal 0.18s var(--spring-ease) both;
+}
+
 .linux-term-input-row {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   padding: 0.55rem 1rem;
-  border-top: 1px solid #21262d;
-  background: #0b0f14;
+  border-top: 1px solid rgba(132, 184, 208, 0.14);
+  background: rgba(10, 15, 22, 0.72);
 }
 
 .linux-term-input {
@@ -659,7 +692,48 @@ input[type="range"].glass-slider::-webkit-slider-thumb:hover {
   color: #e6edf3;
   font-family: inherit;
   font-size: 13px;
-  caret-color: #3fb950;
+  caret-color: #58c7d8;
+}
+
+.linux-term-chips {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.95rem 0.55rem;
+  border-top: 1px solid rgba(132, 184, 208, 0.1);
+  background: rgba(9, 13, 19, 0.82);
+  overflow-x: auto;
+}
+
+.linux-term-chip {
+  flex-shrink: 0;
+  padding: 0.18rem 0.55rem;
+  border-radius: 9999px;
+  font-size: 11px;
+  color: #9dc5d8;
+  background: rgba(72, 158, 178, 0.12);
+  border: 1px solid rgba(72, 158, 178, 0.24);
+  cursor: pointer;
+  transition: transform 0.2s var(--spring-bounce), background-color 0.18s ease, color 0.18s ease;
+}
+
+.linux-term-chip:hover {
+  background: rgba(72, 158, 178, 0.24);
+  color: #e6f6fb;
+  transform: translateY(-1px);
+}
+
+.linux-term-chip:active {
+  transform: scale(0.95);
+}
+
+#openTerminalFabBtn.is-term-open {
+  color: #165e73;
+  border-color: rgba(43, 127, 149, 0.52);
+  box-shadow:
+    0 0 0 3px rgba(72, 158, 178, 0.18),
+    0 14px 32px -8px rgba(32, 60, 86, 0.22),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.98);
 }
 
 .term-line-sys { color: #8b949e; }
@@ -670,6 +744,16 @@ input[type="range"].glass-slider::-webkit-slider-thumb:hover {
 .term-prompt-user { color: #3fb950; font-weight: 600; }
 .term-prompt-sep { color: #8b949e; }
 .term-prompt-path { color: #58a6ff; font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  .linux-term-backdrop,
+  .linux-term-window {
+    transition: opacity 0.12s ease;
+  }
+  .term-line-enter {
+    animation: none;
+  }
+}
 
 ::-webkit-scrollbar {
   width: 8px;
