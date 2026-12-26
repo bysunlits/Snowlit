@@ -95,9 +95,25 @@
     resize();
     window.addEventListener("resize", resize);
 
+    const heroVeil = document.getElementById("heroScrollVeil");
+    const heroCueWrap = document.getElementById("heroScrollCueWrap");
+    const reduceMotion = Boolean(
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+
     let targetPx = 0, targetPy = 0, curPx = 0, curPy = 0;
+    let targetMelt = 0, curMelt = 0;
+    let breathPhase = 0;
+
+    function updateHeroMeltTarget() {
+      if (!heroSection) return;
+      const h = Math.max(1, heroSection.offsetHeight || window.innerHeight);
+      targetMelt = Math.min(1, Math.max(0, window.scrollY / h));
+    }
+
     if (heroSection && heroImg) {
       heroSection.addEventListener("pointermove", (e) => {
+        if (reduceMotion) return;
         const rect = heroSection.getBoundingClientRect();
         const nx = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
         const ny = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
@@ -108,13 +124,41 @@
         targetPx = 0;
         targetPy = 0;
       });
+      window.addEventListener("scroll", updateHeroMeltTarget, { passive: true });
+      window.addEventListener("resize", updateHeroMeltTarget, { passive: true });
+      updateHeroMeltTarget();
     }
 
     function tick() {
       if (heroImg && pageMode === "hero") {
         curPx += (targetPx - curPx) * 0.06;
         curPy += (targetPy - curPy) * 0.06;
-        heroImg.style.transform = `translate3d(${curPx.toFixed(2)}px, ${curPy.toFixed(2)}px, 0) scale(1.035)`;
+        curMelt += (targetMelt - curMelt) * 0.14;
+
+        if (!reduceMotion) {
+          breathPhase += 0.0065;
+          const breathScale = 0.0055 * (0.5 + 0.5 * Math.sin(breathPhase));
+          const parallaxY = curMelt * 82;
+          const scale = 1.035 + breathScale + curMelt * 0.05;
+          const blurPx = curMelt > 0.05 ? Math.min(4.5, curMelt * 5.2) : 0;
+          heroImg.style.transform = `translate3d(${curPx.toFixed(2)}px, ${(curPy + parallaxY).toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+          heroImg.style.filter = blurPx > 0.05
+            ? `contrast(1.015) saturate(1.03) blur(${blurPx.toFixed(2)}px)`
+            : "contrast(1.015) saturate(1.03)";
+        }
+
+        if (heroVeil) {
+          const veilOpacity = Math.min(0.88, Math.pow(curMelt, 1.25) * 0.92);
+          heroVeil.style.opacity = veilOpacity.toFixed(3);
+        }
+
+        if (heroCueWrap) {
+          const cueAlpha = Math.max(0, 1 - curMelt * 3.6);
+          const cueLift = curMelt * -18;
+          heroCueWrap.style.opacity = cueAlpha.toFixed(3);
+          heroCueWrap.style.transform = `translate3d(0, ${cueLift.toFixed(1)}px, 0)`;
+          heroCueWrap.style.pointerEvents = cueAlpha < 0.05 ? "none" : "";
+        }
       }
 
       ctx.clearRect(0, 0, width, height);

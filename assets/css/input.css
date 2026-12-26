@@ -274,12 +274,48 @@ body.reading-quiet-mode .ambient-snow-canvas {
 }
 
 @keyframes softFloat {
-  0%, 100% { transform: translateY(0); opacity: 0.72; }
+  0%, 100% { transform: translateY(0); opacity: 0.78; }
   50% { transform: translateY(5px); opacity: 1; }
+}
+
+@keyframes scrollCuePulse {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.55;
+  }
+  70% {
+    transform: scale(1.62);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.62);
+    opacity: 0;
+  }
 }
 
 .scroll-chevron-float {
   animation: softFloat 2.8s ease-in-out infinite;
+  box-shadow:
+    0 10px 26px -8px rgba(32, 62, 88, 0.18),
+    inset 0 1px 1px rgba(255, 255, 255, 0.96);
+}
+
+.scroll-cue-ring {
+  position: absolute;
+  inset: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: auto;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.35), transparent 70%);
+  pointer-events: none;
+  animation: scrollCuePulse 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.hero-scroll-cue-wrap {
+  will-change: transform, opacity;
+  transition: opacity 0.28s ease;
 }
 
 /* Hero Stage & Seamless Optical Melt */
@@ -305,8 +341,7 @@ body.reading-quiet-mode .ambient-snow-canvas {
   object-fit: cover;
   object-position: 52% 38%;
   transform: scale(1.035);
-  will-change: transform;
-  transition: transform 0.25s cubic-bezier(0.18, 0.89, 0.32, 1.08);
+  will-change: transform, filter;
   filter: contrast(1.015) saturate(1.03);
 }
 
@@ -341,6 +376,32 @@ body.reading-quiet-mode .ambient-snow-canvas {
     #f3f2ee 100%
   );
   z-index: 4;
+}
+
+/* Scroll-linked alabaster snow dissolve veil */
+.hero-scroll-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0;
+  will-change: opacity;
+  background: linear-gradient(
+    180deg,
+    rgba(244, 245, 247, 0.18) 0%,
+    rgba(243, 244, 246, 0.58) 55%,
+    rgba(243, 242, 238, 0.96) 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-chevron-float,
+  .scroll-cue-ring {
+    animation: none;
+  }
+  .scroll-cue-ring {
+    display: none;
+  }
 }
 
 /* Quiet Reading Sheet & Light Frosted Code Blocks */
