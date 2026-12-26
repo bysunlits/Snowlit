@@ -94,8 +94,10 @@
       });
     });
 
-    // Copy buttons inside frosted code blocks
+    // Tactile copy buttons inside frosted code blocks
     document.querySelectorAll(".copy-code-btn").forEach((btn) => {
+      const defaultLabel = btn.textContent || "复制代码";
+      let resetTimer = null;
       btn.addEventListener("click", async () => {
         const pre = document.getElementById(btn.dataset.codeId);
         if (!pre) return;
@@ -103,9 +105,52 @@
         const text = lines.length > 0 ? lines.join("\n") : pre.textContent;
         try {
           await navigator.clipboard.writeText(text);
+          btn.textContent = "✓ 已复制";
+          btn.classList.add("is-copied");
+          if (resetTimer) clearTimeout(resetTimer);
+          resetTimer = setTimeout(() => {
+            btn.textContent = defaultLabel;
+            btn.classList.remove("is-copied");
+          }, 1800);
           if (window.showToast) window.showToast("已复制代码至剪贴板");
         } catch (_) {}
       });
+    });
+
+    // Clickable line numbers (with Shift+Click range highlight) & horizontal scroll edge fades
+    document.querySelectorAll(".frosted-code-block").forEach((block) => {
+      const pre = block.querySelector("pre");
+      const lines = Array.from(block.querySelectorAll(".code-line"));
+      let lastClickedIdx = -1;
+
+      lines.forEach((line, idx) => {
+        const gutter = line.querySelector("span:first-child");
+        if (!gutter) return;
+        gutter.title = "点击标注此行（Shift+点击可连选区间）";
+        gutter.addEventListener("click", (e) => {
+          if (e.shiftKey && lastClickedIdx >= 0) {
+            const start = Math.min(lastClickedIdx, idx);
+            const end = Math.max(lastClickedIdx, idx);
+            for (let i = start; i <= end; i++) {
+              lines[i].classList.add("code-line-highlight");
+            }
+          } else {
+            line.classList.toggle("code-line-highlight");
+          }
+          lastClickedIdx = idx;
+        });
+      });
+
+      if (pre) {
+        const syncScrollEdges = () => {
+          const overflow = pre.scrollWidth - pre.clientWidth;
+          block.classList.toggle("has-scroll-left", overflow > 4 && pre.scrollLeft > 4);
+          block.classList.toggle("has-scroll-right", overflow > 4 && pre.scrollLeft < overflow - 4);
+        };
+        pre.addEventListener("scroll", syncScrollEdges, { passive: true });
+        window.addEventListener("resize", syncScrollEdges, { passive: true });
+        syncScrollEdges();
+      }
     });
   }
 
