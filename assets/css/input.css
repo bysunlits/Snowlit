@@ -553,6 +553,47 @@ input[type="range"].glass-slider::-webkit-slider-thumb:hover {
   animation: gentleRise 0.52s var(--spring-ease) forwards;
 }
 
+/* Staggered Frost-to-Crisp Scroll Reveal Rhythm
+   Uses independent translate/scale properties so .glass-lift transform stays intact. */
+.js-reveal-ready [data-snow-reveal] {
+  opacity: 0;
+  translate: 0 20px;
+  scale: 0.986;
+  filter: blur(4px);
+  will-change: opacity, translate, scale, filter;
+  transition:
+    opacity 0.68s var(--spring-ease) var(--reveal-delay, 0ms),
+    translate 0.72s var(--spring-ease) var(--reveal-delay, 0ms),
+    scale 0.72s var(--spring-ease) var(--reveal-delay, 0ms),
+    filter 0.62s ease var(--reveal-delay, 0ms),
+    transform 0.48s var(--spring-ease),
+    box-shadow 0.48s var(--spring-ease),
+    background 0.38s ease,
+    border-color 0.38s ease;
+}
+
+.js-reveal-ready [data-snow-reveal].is-revealed {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+  filter: blur(0);
+}
+
+.js-reveal-ready [data-snow-reveal].is-reveal-settled {
+  will-change: auto;
+  filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js-reveal-ready [data-snow-reveal] {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+    filter: none;
+    transition: none;
+  }
+}
+
 /* Rotating motto (typewriter). Reserve one line height so erasing never collapses
    to zero, while single-line mottos stay single-line without trailing blank space. */
 .motto-rotator {
