@@ -109,8 +109,113 @@
     });
   }
 
+  function initImageLightbox() {
+    const bodyEl = document.getElementById("detailBody");
+    if (!bodyEl) return;
+    const imgs = Array.from(bodyEl.querySelectorAll("img"));
+    if (imgs.length === 0) return;
+
+    let overlay = null;
+    let previewImg = null;
+    let captionEl = null;
+
+    function closeLightbox() {
+      if (!overlay) return;
+      overlay.classList.remove("is-open");
+      overlay.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+
+    function ensureOverlay() {
+      if (overlay) return;
+      overlay = document.createElement("div");
+      overlay.className = "snow-lightbox";
+      overlay.setAttribute("role", "dialog");
+      overlay.setAttribute("aria-modal", "true");
+      overlay.setAttribute("aria-label", "图片放大预览");
+      overlay.setAttribute("aria-hidden", "true");
+
+      const closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "snow-lightbox-close";
+      closeBtn.textContent = "ESC 关闭";
+      closeBtn.addEventListener("click", closeLightbox);
+
+      const frame = document.createElement("div");
+      frame.className = "snow-lightbox-frame";
+      previewImg = document.createElement("img");
+      previewImg.className = "snow-lightbox-img";
+      previewImg.alt = "";
+      frame.appendChild(previewImg);
+
+      captionEl = document.createElement("div");
+      captionEl.className = "snow-lightbox-caption hidden";
+
+      overlay.append(closeBtn, frame, captionEl);
+      overlay.addEventListener("click", (e) => {
+        if (e.target === overlay || e.target === previewImg || e.target === frame) {
+          closeLightbox();
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && overlay && overlay.classList.contains("is-open")) {
+          closeLightbox();
+        }
+      });
+      document.body.appendChild(overlay);
+    }
+
+    imgs.forEach((img) => {
+      img.addEventListener("click", () => {
+        ensureOverlay();
+        const src = img.currentSrc || img.src;
+        if (!src) return;
+        previewImg.src = src;
+        previewImg.alt = img.alt || "";
+        if (img.alt && img.alt.trim()) {
+          captionEl.textContent = img.alt.trim();
+          captionEl.classList.remove("hidden");
+        } else {
+          captionEl.textContent = "";
+          captionEl.classList.add("hidden");
+        }
+        overlay.classList.add("is-open");
+        overlay.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+      });
+    });
+  }
+
+  function initHeadingAnchors() {
+    const bodyEl = document.getElementById("detailBody");
+    if (!bodyEl) return;
+    const headings = Array.from(bodyEl.querySelectorAll("h2[id], h3[id]"));
+    headings.forEach((h) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "heading-anchor-btn";
+      btn.textContent = "#";
+      btn.title = "复制章节直达链接";
+      btn.setAttribute("aria-label", `复制「${h.textContent.trim()}」章节链接`);
+      btn.addEventListener("click", async () => {
+        const url = `${window.location.origin}${window.location.pathname}#${encodeURIComponent(h.id)}`;
+        try {
+          window.history.replaceState(null, "", `#${encodeURIComponent(h.id)}`);
+        } catch (_) {}
+        h.scrollIntoView({ behavior: "smooth", block: "start" });
+        try {
+          await navigator.clipboard.writeText(url);
+          if (window.showToast) window.showToast("已复制章节直达链接");
+        } catch (_) {}
+      });
+      h.appendChild(btn);
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     initReadingProgressAndToc();
     initControls();
+    initImageLightbox();
+    initHeadingAnchors();
   });
 })();
