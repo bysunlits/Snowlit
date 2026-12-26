@@ -85,7 +85,7 @@
     <section id="bentoSection" class="scroll-mt-24 mb-20 sm:mb-24">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <!-- PROFILE ANCHOR CARD (click the bio to open the About page) -->
-        <article class="liquid-glass liquid-glass-interactive rounded-[26px] p-5 sm:p-7 lg:col-span-12">
+        <article data-snow-reveal class="liquid-glass liquid-glass-interactive rounded-[26px] p-5 sm:p-7 lg:col-span-12">
           <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
             <a href="/about" class="max-w-2xl block" title="关于 {{ profile.name }}">
               <div class="flex flex-wrap items-center gap-2.5 mb-2">
@@ -131,7 +131,7 @@
 
         {% if !projects.is_empty() %}
         <!-- BENTO A (7 cols): Open-Source Repositories (owner-defined list) -->
-        <article class="liquid-glass liquid-glass-interactive rounded-[26px] p-5 sm:p-6 {% if stack.is_empty() %}lg:col-span-12{% else %}lg:col-span-7{% endif %} flex flex-col">
+        <article data-snow-reveal class="liquid-glass liquid-glass-interactive rounded-[26px] p-5 sm:p-6 {% if stack.is_empty() %}lg:col-span-12{% else %}lg:col-span-7{% endif %} flex flex-col">
           <div class="relative z-10">
             <div class="flex items-center gap-2 mb-5">
               <span class="w-7 h-7 rounded-xl bg-white/85 border border-white flex items-center justify-center text-[#2b7f95] shadow-sm">
@@ -187,7 +187,7 @@
 
         {% if !stack.is_empty() %}
         <!-- BENTO B (5 cols): Tech Stack (owner-defined layers) -->
-        <article class="liquid-glass liquid-glass-interactive rounded-[26px] p-5 sm:p-6 {% if projects.is_empty() %}lg:col-span-12{% else %}lg:col-span-5{% endif %} flex flex-col justify-between">
+        <article data-snow-reveal class="liquid-glass liquid-glass-interactive rounded-[26px] p-5 sm:p-6 {% if projects.is_empty() %}lg:col-span-12{% else %}lg:col-span-5{% endif %} flex flex-col justify-between">
           <div class="relative z-10">
             <div class="flex items-center justify-between mb-4">
               <div class="flex items-center gap-2">
@@ -235,7 +235,7 @@
 
         {% if !owner_login.is_empty() %}
         <!-- BENTO C (12 cols): GitHub Contribution Ice-Crystal Heatmap -->
-        <article class="liquid-glass liquid-glass-interactive rounded-[26px] p-5 sm:p-6 lg:col-span-12">
+        <article data-snow-reveal class="liquid-glass liquid-glass-interactive rounded-[26px] p-5 sm:p-6 lg:col-span-12">
           <div class="relative z-10">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
               <div class="flex items-center gap-3">
@@ -297,7 +297,7 @@
 
     <!-- 3. UNIFIED WRITING STREAM -->
     <section id="writingSection" class="scroll-mt-24">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
+      <div data-snow-reveal class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
         <div class="flex items-center gap-3">
           <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">文章</h2>
           <!-- Lazy-loaded Conditional UI slot next to section heading -->
@@ -356,6 +356,7 @@
         {% for post in posts %}
           {% if !post.is_essay && !post.is_private %}
           <article
+            data-snow-reveal
             class="article-stream-card group liquid-glass liquid-glass-interactive glass-lift rounded-[24px] p-5 sm:p-6"
             data-cat="tech"
             data-tags="{{ post.tags|join(",") }}"
@@ -400,6 +401,7 @@
           </article>
           {% else if post.is_private %}
           <article
+            data-snow-reveal
             class="article-stream-card group liquid-glass liquid-glass-interactive glass-lift rounded-[24px] p-5 sm:p-7"
             style="background: linear-gradient(145deg, rgba(248,246,255,0.82) 0%, rgba(242,240,252,0.62) 100%);"
             data-cat="private"
@@ -440,6 +442,7 @@
           </article>
           {% else %}
           <article
+            data-snow-reveal
             class="article-stream-card group liquid-glass liquid-glass-interactive glass-lift rounded-[24px] p-5 sm:p-7"
             style="background: linear-gradient(145deg, rgba(255,253,250,0.78) 0%, rgba(252,248,243,0.58) 100%);"
             data-cat="essay"

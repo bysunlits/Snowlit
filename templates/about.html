@@ -53,7 +53,7 @@
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {% for friend in friends %}
-              <a href="{{ friend.url }}" target="_blank" rel="noopener noreferrer" class="liquid-glass liquid-glass-interactive glass-lift rounded-2xl p-4 flex items-center gap-3">
+              <a data-snow-reveal href="{{ friend.url }}" target="_blank" rel="noopener noreferrer" class="liquid-glass liquid-glass-interactive glass-lift rounded-2xl p-4 flex items-center gap-3">
                 {% if !friend.avatar.is_empty() %}
                 <img src="{{ friend.avatar }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="relative z-10 w-10 h-10 rounded-full object-cover border border-white shadow-sm shrink-0" />
                 {% else %}

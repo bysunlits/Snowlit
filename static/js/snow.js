@@ -220,8 +220,62 @@
     }
   }
 
+  function initScrollReveal() {
+    const targets = Array.from(document.querySelectorAll("[data-snow-reveal]"));
+    if (targets.length === 0) return;
+
+    const reduceMotion = Boolean(
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+    if (reduceMotion || typeof IntersectionObserver === "undefined") {
+      targets.forEach((el) => el.classList.add("is-revealed", "is-reveal-settled"));
+      return;
+    }
+
+    document.documentElement.classList.add("js-reveal-ready");
+
+    function revealEl(el, delayMs) {
+      if (el.classList.contains("is-revealed")) return;
+      el.style.setProperty("--reveal-delay", `${delayMs}ms`);
+      el.classList.add("is-revealed");
+      setTimeout(() => {
+        el.classList.add("is-reveal-settled");
+        el.style.removeProperty("--reveal-delay");
+      }, delayMs + 760);
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        let waveIdx = 0;
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          observer.unobserve(el);
+          const customDelay = Number(el.dataset.revealDelay || 0);
+          const delayMs = customDelay > 0 ? customDelay : Math.min(260, waveIdx * 65);
+          waveIdx += 1;
+          revealEl(el, delayMs);
+        });
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -48px 0px" }
+    );
+
+    const viewportH = window.innerHeight || 800;
+    let initialWave = 0;
+    targets.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < viewportH * 0.92) {
+        revealEl(el, Math.min(240, initialWave * 55));
+        initialWave += 1;
+      } else {
+        observer.observe(el);
+      }
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     initFrostSplash();
+    initScrollReveal();
     initSnowCanvas();
     attachGlassSpecularTracking();
     initNavAndScroll();

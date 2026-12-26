@@ -145,7 +145,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {% match prev_post %}
                 {% when Some with (prev) %}
-                <a href="/posts/{{ prev.slug }}" class="liquid-glass glass-lift rounded-2xl p-4 block text-left">
+                <a data-snow-reveal href="/posts/{{ prev.slug }}" class="liquid-glass glass-lift rounded-2xl p-4 block text-left">
                   <div class="text-[11px] font-mono-code text-slate-400 mb-1">← 上一篇</div>
                   <div class="text-sm font-semibold text-slate-800 line-clamp-1">{{ prev.title }}</div>
                 </a>
@@ -155,7 +155,7 @@
 
               {% match next_post %}
                 {% when Some with (next) %}
-                <a href="/posts/{{ next.slug }}" class="liquid-glass glass-lift rounded-2xl p-4 block text-right">
+                <a data-snow-reveal href="/posts/{{ next.slug }}" class="liquid-glass glass-lift rounded-2xl p-4 block text-right">
                   <div class="text-[11px] font-mono-code text-slate-400 mb-1">下一篇 →</div>
                   <div class="text-sm font-semibold text-slate-800 line-clamp-1">{{ next.title }}</div>
                 </a>
