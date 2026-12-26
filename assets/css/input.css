@@ -449,6 +449,155 @@ body.reading-quiet-mode .ambient-snow-canvas {
   border: 1px solid rgba(255, 255, 255, 0.9);
   box-shadow: 0 12px 32px -12px rgba(28, 50, 72, 0.14);
   margin: 1.5rem auto;
+  cursor: zoom-in;
+  transition: transform 0.36s var(--spring-ease), box-shadow 0.36s var(--spring-ease);
+}
+
+.prose-winter img:hover {
+  transform: translate3d(0, -2px, 0) scale(1.008);
+  box-shadow: 0 18px 42px -14px rgba(28, 50, 72, 0.2);
+}
+
+/* Interactive Heading Deep-Link Anchor */
+.prose-winter h2[id],
+.prose-winter h3[id] {
+  position: relative;
+}
+
+.heading-anchor-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 0.45rem;
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 9999px;
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #2b7f95;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(146, 179, 202, 0.32);
+  vertical-align: middle;
+  opacity: 0;
+  transform: translateX(-4px) scale(0.92);
+  cursor: pointer;
+  transition:
+    opacity 0.24s ease,
+    transform 0.28s var(--spring-ease),
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.prose-winter h2[id]:hover .heading-anchor-btn,
+.prose-winter h3[id]:hover .heading-anchor-btn,
+.heading-anchor-btn:focus-visible {
+  opacity: 1;
+  transform: translateX(0) scale(1);
+}
+
+.heading-anchor-btn:hover {
+  background: #fff;
+  color: #165d70;
+  border-color: rgba(43, 127, 149, 0.42);
+}
+
+/* Liquid-Glass Image Lightbox */
+.snow-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  padding: 1.5rem;
+  background: rgba(236, 242, 248, 0.72);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  cursor: zoom-out;
+  transition: opacity 0.32s var(--spring-ease), visibility 0.32s ease;
+}
+
+.snow-lightbox.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.snow-lightbox-frame {
+  position: relative;
+  max-width: min(92vw, 1180px);
+  max-height: 82vh;
+  padding: 0.45rem;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 28px 72px -18px rgba(24, 48, 72, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  transform: scale(0.92) translateY(10px);
+  transition: transform 0.38s var(--spring-ease);
+}
+
+.snow-lightbox.is-open .snow-lightbox-frame {
+  transform: scale(1) translateY(0);
+}
+
+.snow-lightbox-img {
+  display: block;
+  max-width: min(90vw, 1160px);
+  max-height: calc(82vh - 0.9rem);
+  width: auto;
+  height: auto;
+  border-radius: 16px;
+  object-fit: contain;
+}
+
+.snow-lightbox-caption {
+  padding: 0.4rem 0.95rem;
+  border-radius: 9999px;
+  font-size: 12px;
+  color: #364759;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 8px 24px -10px rgba(24, 48, 72, 0.16);
+  max-width: 82vw;
+  text-align: center;
+}
+
+.snow-lightbox-close {
+  position: fixed;
+  top: 1.25rem;
+  right: 1.25rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 9999px;
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace;
+  font-size: 11px;
+  color: #2b4154;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8px 20px -8px rgba(24, 48, 72, 0.18);
+  cursor: pointer;
+  transition: transform 0.22s var(--spring-bounce), background-color 0.2s ease;
+}
+
+.snow-lightbox-close:hover {
+  background: #fff;
+  transform: scale(1.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow-lightbox,
+  .snow-lightbox-frame,
+  .prose-winter img,
+  .heading-anchor-btn {
+    transition: opacity 0.15s ease;
+  }
 }
 
 .prose-winter table {
