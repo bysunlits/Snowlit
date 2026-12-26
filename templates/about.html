@@ -53,18 +53,21 @@
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {% for friend in friends %}
-              <a href="{{ friend.url }}" target="_blank" rel="noopener noreferrer" class="liquid-glass liquid-glass-interactive glass-lift rounded-2xl p-4 flex items-center gap-3">
+              <a href="{{ friend.url }}" target="_blank" rel="noopener noreferrer" class="group liquid-glass liquid-glass-interactive glass-lift rounded-2xl p-4 flex items-center gap-3">
                 {% if !friend.avatar.is_empty() %}
-                <img src="{{ friend.avatar }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="relative z-10 w-10 h-10 rounded-full object-cover border border-white shadow-sm shrink-0" />
+                <img src="{{ friend.avatar }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="relative z-10 w-10 h-10 rounded-full object-cover border border-white shadow-sm shrink-0 transition-all duration-300 group-hover:scale-105 group-hover:ring-2 group-hover:ring-[#489eb2]/35" />
                 {% else %}
-                <span class="relative z-10 w-10 h-10 rounded-full bg-gradient-to-br from-white via-cyan-50 to-amber-50 border border-white shadow-sm shrink-0 flex items-center justify-center text-sm font-semibold text-[#2b7f95]">{{ friend.initial() }}</span>
+                <span class="relative z-10 w-10 h-10 rounded-full bg-gradient-to-br from-white via-cyan-50 to-amber-50 border border-white shadow-sm shrink-0 flex items-center justify-center text-sm font-semibold text-[#2b7f95] transition-all duration-300 group-hover:scale-105 group-hover:ring-2 group-hover:ring-[#489eb2]/35">{{ friend.initial() }}</span>
                 {% endif %}
-                <div class="relative z-10 min-w-0">
-                  <div class="text-sm font-semibold text-slate-800 truncate">{{ friend.name }}</div>
+                <div class="relative z-10 min-w-0 flex-1">
+                  <div class="text-sm font-semibold text-slate-800 group-hover:text-[#1f6e83] transition-colors truncate">{{ friend.name }}</div>
                   {% if !friend.description.is_empty() %}
                   <div class="text-xs text-slate-500 truncate">{{ friend.description }}</div>
                   {% endif %}
                 </div>
+                <svg class="relative z-10 w-3.5 h-3.5 text-slate-400 opacity-50 shrink-0 transition-all duration-300 group-hover:opacity-100 group-hover:text-[#2b7f95] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
               </a>
               {% endfor %}
             </div>

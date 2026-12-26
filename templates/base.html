@@ -98,10 +98,10 @@
   {% block content %}{% endblock %}
 
   <!-- Minimalist Footer -->
-  <footer class="relative z-10 border-t border-slate-200/60 bg-white/40 backdrop-blur-md">
+  <footer class="snow-footer relative z-10 bg-white/40 backdrop-blur-md">
     <div class="max-w-6xl mx-auto px-4 sm:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
       <div class="flex items-center gap-2">
-        <span class="inline-block w-2 h-2 rounded-full bg-gradient-to-tr from-[#2b7f95] to-[#e59352]"></span>
+        <span class="quorum-dot inline-block w-2 h-2 rounded-full bg-gradient-to-tr from-[#2b7f95] to-[#e59352]"></span>
         <span>© {{ brand.year }} {{ brand.copyright() }} · Rust Axum + Askama</span>
       </div>
       <div class="flex items-center gap-4 font-mono-code text-[11px]">
@@ -115,7 +115,10 @@
         {% endif %}
         <a href="/feed.xml" class="hover:text-slate-800 transition-colors">RSS</a>
         <span>·</span>
-        <button type="button" id="footerBackTopBtn" class="hover:text-slate-800 transition-colors">回到顶部 ↑</button>
+        <button type="button" id="footerBackTopBtn" class="group inline-flex items-center gap-1 hover:text-[#2b7f95] transition-colors">
+          <span>回到顶部</span>
+          <span class="inline-block transition-transform duration-300 group-hover:-translate-y-0.5">↑</span>
+        </button>
       </div>
     </div>
   </footer>
