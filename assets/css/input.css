@@ -587,6 +587,61 @@ input[type="range"].glass-slider::-webkit-slider-thumb:hover {
   @apply bg-white outline-none ring-2 ring-[#3b97ad]/30;
 }
 
+/* Fluid ⌘K Command Palette Transitions & Active Item Highlight */
+.search-modal-backdrop {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.24s var(--spring-ease), visibility 0.24s ease;
+}
+
+.search-modal-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.search-modal-panel {
+  transform: translate3d(0, -10px, 0) scale(0.96);
+  opacity: 0;
+  transition:
+    transform 0.34s var(--spring-ease),
+    opacity 0.24s ease;
+}
+
+.search-modal-backdrop.is-open .search-modal-panel {
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 1;
+}
+
+.search-result-item {
+  transition:
+    background-color 0.18s ease,
+    transform 0.22s var(--spring-ease),
+    box-shadow 0.22s ease;
+}
+
+.search-result-item.is-active {
+  background: linear-gradient(90deg, rgba(43, 127, 149, 0.12) 0%, rgba(229, 147, 82, 0.06) 100%);
+  box-shadow: inset 2.5px 0 0 #2b7f95;
+  transform: translate3d(2px, 0, 0);
+}
+
+.search-match-mark {
+  background: rgba(229, 147, 82, 0.24);
+  color: #13202d;
+  border-radius: 4px;
+  padding: 0 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-modal-backdrop,
+  .search-modal-panel,
+  .search-result-item {
+    transition: opacity 0.12s ease;
+  }
+}
+
 /* Classic Linux Terminal Overlay (Alt+L) */
 .linux-term-backdrop {
   position: fixed;

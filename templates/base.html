@@ -121,10 +121,10 @@
   </footer>
 
   <!-- Quick-Jump Command Palette Modal (⌘K) -->
-  <div id="searchModal" class="fixed inset-0 z-50 hidden items-start justify-center pt-20 sm:pt-28 px-4 bg-slate-900/20 backdrop-blur-sm">
-    <div class="liquid-glass rounded-[24px] w-full max-w-lg overflow-hidden shadow-2xl border border-white/90 animate-rise" style="background: rgba(252, 254, 255, 0.90);">
+  <div id="searchModal" class="search-modal-backdrop fixed inset-0 z-50 flex items-start justify-center pt-20 sm:pt-28 px-4 bg-slate-900/20 backdrop-blur-sm" aria-hidden="true" role="dialog" aria-modal="true" aria-label="快捷搜索命令面板">
+    <div class="search-modal-panel liquid-glass rounded-[24px] w-full max-w-lg overflow-hidden shadow-2xl border border-white/90" style="background: rgba(252, 254, 255, 0.92);">
       <div class="flex items-center gap-2.5 px-4 py-3.5 border-b border-slate-200/70">
-        <svg class="w-4 h-4 text-[#2b7f95]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <svg class="w-4 h-4 text-[#2b7f95] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="11" cy="11" r="7"></circle>
           <path d="m20 20-3.5-3.5" stroke-linecap="round"></path>
         </svg>
@@ -132,13 +132,18 @@
           id="modalSearchInput"
           type="text"
           placeholder="搜索文章、随笔、标签..."
+          autocomplete="off"
           class="flex-1 bg-transparent text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
         />
-        <button id="closeSearchModalBtn" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-mono-code bg-slate-200/60 text-slate-600 hover:bg-slate-200">
+        <button id="closeSearchModalBtn" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-mono-code bg-slate-200/60 text-slate-600 hover:bg-slate-200 transition-colors">
           ESC
         </button>
       </div>
-      <div id="modalResultsList" class="max-h-80 overflow-y-auto p-2 space-y-1"></div>
+      <div id="modalResultsList" class="max-h-80 overflow-y-auto p-2 space-y-1" role="listbox"></div>
+      <div class="px-4 py-2 border-t border-slate-200/60 bg-slate-50/60 flex items-center justify-between text-[11px] font-mono-code text-slate-400">
+        <span>↑↓ 选择 · ↵ 打开</span>
+        <span id="searchModalCount">⌘K</span>
+      </div>
     </div>
   </div>
 
