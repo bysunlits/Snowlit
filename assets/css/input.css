@@ -557,6 +557,13 @@ input[type="range"].glass-slider::-webkit-slider-thumb:hover {
    to zero, while single-line mottos stay single-line without trailing blank space. */
 .motto-rotator {
   min-height: 1.375em;
+  transition: border-color 0.4s ease;
+}
+.motto-rotator.is-typing {
+  border-color: rgba(229, 147, 82, 0.95);
+}
+.motto-rotator.is-paused {
+  border-color: rgba(43, 127, 149, 0.65);
 }
 .motto-caret {
   display: inline-block;
@@ -564,16 +571,52 @@ input[type="range"].glass-slider::-webkit-slider-thumb:hover {
   height: 1em;
   margin-left: 3px;
   vertical-align: -0.12em;
-  border-radius: 1px;
-  background: #e59352;
-  animation: mottoCaretBlink 1.05s steps(1) infinite;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #efad6e 0%, #e59352 100%);
+  box-shadow: 0 0 8px rgba(229, 147, 82, 0.55);
+  animation: mottoCaretBreath 1.6s ease-in-out infinite;
 }
 .motto-rotator.is-typing .motto-caret {
   animation: none;
+  opacity: 1;
 }
-@keyframes mottoCaretBlink {
-  0%, 50% { opacity: 1; }
-  50.01%, 100% { opacity: 0; }
+.motto-next-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 0.45rem;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 9999px;
+  vertical-align: -0.14em;
+  color: #4a6e7e;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(146, 179, 202, 0.34);
+  opacity: 0;
+  transform: scale(0.88);
+  cursor: pointer;
+  transition:
+    opacity 0.28s ease,
+    transform 0.28s var(--spring-bounce),
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+.motto-rotator:hover .motto-next-btn,
+.motto-next-btn:focus-visible {
+  opacity: 0.92;
+  transform: scale(1);
+}
+.motto-next-btn:hover {
+  background: #fff;
+  color: #2b7f95;
+  transform: scale(1.1) rotate(35deg);
+}
+.motto-next-btn:active {
+  transform: scale(0.92) rotate(90deg);
+}
+@keyframes mottoCaretBreath {
+  0%, 100% { opacity: 0.95; transform: scaleY(1); }
+  50% { opacity: 0.22; transform: scaleY(0.88); }
 }
 @media (prefers-reduced-motion: reduce) {
   .motto-caret { display: none; }
