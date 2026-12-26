@@ -553,6 +553,131 @@ input[type="range"].glass-slider::-webkit-slider-thumb:hover {
   animation: gentleRise 0.52s var(--spring-ease) forwards;
 }
 
+/* Writing Stream Fluid Category Tab Slider */
+.cat-tab-slider {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  z-index: 1;
+  border-radius: 9999px;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(246, 250, 253, 0.92) 100%);
+  box-shadow:
+    0 3px 10px -2px rgba(28, 56, 80, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 0 0 1px rgba(255, 255, 255, 0.9);
+  will-change: transform, width;
+  transition:
+    transform 0.42s var(--spring-ease),
+    width 0.42s var(--spring-ease),
+    box-shadow 0.35s ease,
+    opacity 0.2s ease;
+}
+
+.cat-tab-slider[data-tone="tech"] {
+  box-shadow:
+    0 4px 12px -3px rgba(43, 127, 149, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 0 0 1px rgba(72, 158, 178, 0.28);
+}
+
+.cat-tab-slider[data-tone="essay"] {
+  box-shadow:
+    0 4px 12px -3px rgba(229, 147, 82, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 0 0 1px rgba(229, 147, 82, 0.3);
+}
+
+.cat-tab-slider[data-tone="private"] {
+  box-shadow:
+    0 4px 12px -3px rgba(124, 108, 196, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 0 0 1px rgba(124, 108, 196, 0.3);
+}
+
+.cat-tabs-ready .cat-tab-btn {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.cat-tab-btn:active {
+  transform: scale(0.96);
+}
+
+/* Smooth staggered filter reveal for stream cards */
+@keyframes streamFilterIn {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+    scale: 0.992;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+.stream-filter-enter {
+  animation: streamFilterIn 0.38s var(--spring-ease) both;
+}
+
+/* Interactive Tech Stack Chips & Inspector Crossfade */
+.stack-chip {
+  position: relative;
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 0.24s var(--spring-bounce),
+    box-shadow 0.28s var(--spring-ease),
+    background-color 0.24s ease,
+    border-color 0.24s ease,
+    color 0.24s ease;
+}
+
+.stack-chip:hover {
+  transform: translate3d(0, -1.5px, 0);
+}
+
+.stack-chip:active {
+  transform: scale(0.95);
+}
+
+.stack-chip.is-selected {
+  background: rgba(255, 255, 255, 0.96) !important;
+  color: #185e73 !important;
+  border-color: rgba(43, 127, 149, 0.45) !important;
+  box-shadow:
+    0 4px 12px -3px rgba(43, 127, 149, 0.22),
+    0 0 0 2px rgba(72, 158, 178, 0.16),
+    inset 0 1px 0 #fff;
+}
+
+#stackInspectorBox {
+  transition: opacity 0.22s ease, transform 0.28s var(--spring-ease);
+}
+
+#stackInspectorBox.is-swapping {
+  opacity: 0.45;
+  transform: translateY(2px);
+}
+
+.tag-pill-trigger.is-tag-active {
+  background: rgba(43, 127, 149, 0.14);
+  color: #185e73;
+  border-color: rgba(43, 127, 149, 0.38);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cat-tab-slider {
+    transition: opacity 0.15s ease;
+  }
+  .stream-filter-enter {
+    animation: none;
+  }
+}
+
 /* Rotating motto (typewriter). Reserve one line height so erasing never collapses
    to zero, while single-line mottos stay single-line without trailing blank space. */
 .motto-rotator {

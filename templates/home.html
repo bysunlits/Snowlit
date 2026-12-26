@@ -305,22 +305,23 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
-          <div id="streamCategoryTabs" class="inline-flex items-center gap-1 p-1 rounded-full liquid-glass">
-            <button type="button" data-cat="all" class="cat-tab-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-slate-900 shadow-sm transition-all">
+          <div id="streamCategoryTabs" class="relative inline-flex items-center gap-1 p-1 rounded-full liquid-glass">
+            <span id="catTabSlider" class="cat-tab-slider" aria-hidden="true"></span>
+            <button type="button" data-cat="all" class="cat-tab-btn relative z-10 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-slate-900 shadow-sm transition-colors">
               全部 <span class="font-mono-code text-[11px] text-slate-500 ml-0.5">{{ total_count }}</span>
             </button>
-            <button type="button" data-cat="tech" class="cat-tab-btn px-3.5 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5">
+            <button type="button" data-cat="tech" class="cat-tab-btn relative z-10 px-3.5 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors flex items-center gap-1.5">
               <span class="w-1.5 h-1.5 rounded-full bg-[#2b7f95]"></span>
               <span>技术日常</span>
               <span class="font-mono-code text-[11px] text-slate-400">{{ tech_count }}</span>
             </button>
-            <button type="button" data-cat="essay" class="cat-tab-btn px-3.5 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5">
+            <button type="button" data-cat="essay" class="cat-tab-btn relative z-10 px-3.5 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors flex items-center gap-1.5">
               <span class="w-1.5 h-1.5 rounded-full bg-[#e59352]"></span>
               <span>生活随笔</span>
               <span class="font-mono-code text-[11px] text-slate-400">{{ essay_count }}</span>
             </button>
             {% if is_owner %}
-            <button type="button" data-cat="private" class="cat-tab-btn px-3.5 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5">
+            <button type="button" data-cat="private" class="cat-tab-btn relative z-10 px-3.5 py-1.5 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors flex items-center gap-1.5">
               <span class="w-1.5 h-1.5 rounded-full bg-[#7c6cc4]"></span>
               <span>私人树洞</span>
               <span class="font-mono-code text-[11px] text-slate-400">{{ private_count }}</span>
