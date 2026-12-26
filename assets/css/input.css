@@ -397,6 +397,137 @@ body.reading-quiet-mode .ambient-snow-canvas {
 .tok-cm, .syn-comment { color: #7e93a8; font-style: italic; }
 .tok-op, .syn-punctuation, .syn-meta.syn-attribute { color: #546a7e; }
 
+/* Luminous Reading Progress Filament & Fluid TOC Rail */
+#readingProgressBar {
+  position: relative;
+  will-change: width;
+}
+
+#readingProgressBar::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 28px;
+  height: 6px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: radial-gradient(circle at right center, rgba(229, 147, 82, 0.9), rgba(72, 158, 178, 0.45) 55%, transparent 100%);
+  filter: blur(1.5px);
+  pointer-events: none;
+}
+
+#desktopTocList {
+  position: relative;
+}
+
+.toc-active-rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 0;
+  border-radius: 0.5rem;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(90deg, rgba(43, 127, 149, 0.12) 0%, rgba(72, 158, 178, 0.05) 100%);
+  box-shadow: inset 2.5px 0 0 #2b7f95;
+  will-change: transform, height;
+  transition:
+    transform 0.36s var(--spring-ease),
+    height 0.3s var(--spring-ease),
+    opacity 0.22s ease;
+}
+
+#desktopTocList.toc-rail-ready .toc-link-btn {
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+}
+
+#desktopTocList.toc-rail-ready .toc-link-btn:hover {
+  background: rgba(255, 255, 255, 0.52) !important;
+}
+
+.toc-dot {
+  transition: transform 0.28s var(--spring-bounce), background-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.toc-link-btn.is-toc-active .toc-dot {
+  transform: scale(1.28);
+  box-shadow: 0 0 0 3px rgba(43, 127, 149, 0.16);
+}
+
+#detailBody {
+  transition: font-size 0.28s var(--spring-ease), line-height 0.28s var(--spring-ease);
+}
+
+/* Floating Liquid-Glass Back-to-Top Reading Progress Orb */
+.reading-top-orb {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 4.75rem;
+  z-index: 40;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #2b7f95;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, 14px, 0) scale(0.86);
+  transition:
+    opacity 0.34s var(--spring-ease),
+    transform 0.42s var(--spring-bounce),
+    box-shadow 0.35s ease,
+    color 0.25s ease;
+}
+
+@media (min-width: 640px) {
+  .reading-top-orb {
+    right: 1.5rem;
+    bottom: 5rem;
+  }
+}
+
+.reading-top-orb.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.reading-top-orb.is-visible:hover {
+  color: #195b6f;
+  transform: translate3d(0, -3px, 0) scale(1.06);
+}
+
+.reading-top-orb.is-visible:active {
+  transform: translate3d(0, 0, 0) scale(0.95);
+}
+
+.reading-top-orb svg.orb-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.reading-top-orb .orb-ring-progress {
+  transition: stroke-dashoffset 0.12s linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toc-active-rail,
+  .reading-top-orb {
+    transition: opacity 0.15s ease;
+  }
+}
+
 /* Article Typography */
 .prose-winter p {
   margin-bottom: 1.35em;
