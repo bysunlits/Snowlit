@@ -436,11 +436,43 @@ body.reading-quiet-mode .ambient-snow-canvas {
 .prose-winter a {
   color: #1f6e83;
   text-decoration: underline;
-  text-decoration-color: rgba(43, 127, 149, 0.35);
+  text-decoration-color: rgba(43, 127, 149, 0.32);
   text-underline-offset: 3px;
+  text-decoration-thickness: 1.25px;
+  transition:
+    color 0.22s ease,
+    text-decoration-color 0.25s ease,
+    text-underline-offset 0.25s var(--spring-ease);
 }
 .prose-winter a:hover {
-  text-decoration-color: #2b7f95;
+  color: #145568;
+  text-decoration-color: rgba(229, 147, 82, 0.85);
+  text-underline-offset: 5px;
+}
+
+/* Luminous Glacial-to-Apricot Footer Hairline & Unified Keyboard Focus Halo */
+.snow-footer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(72, 158, 178, 0.34) 28%,
+    rgba(255, 255, 255, 0.92) 50%,
+    rgba(229, 147, 82, 0.34) 72%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid rgba(43, 127, 149, 0.55);
+  outline-offset: 2px;
 }
 
 .prose-winter img {
