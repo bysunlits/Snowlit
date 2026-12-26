@@ -129,29 +129,41 @@
 
           <!-- Editor Toolbar -->
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
-            <div class="flex items-center gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
               <span class="font-mono-code text-slate-500">Markdown 正文（支持粘贴 / 拖拽图片自动上传）</span>
+              <span id="studioWordCountBadge" class="text-[11px] font-mono-code px-2 py-0.5 rounded-full bg-white/75 border border-white/90 text-slate-500">0 字</span>
             </div>
             <div class="flex items-center gap-2">
-              <label class="cursor-pointer px-3 py-1 rounded-full text-xs font-medium bg-white/85 hover:bg-white border border-slate-200/80 text-slate-700 shadow-sm">
+              <button id="studioSyncScrollBtn" type="button" aria-pressed="true" class="studio-sync-btn is-active px-2.5 py-1 rounded-full text-[11px] font-medium bg-white/85 hover:bg-white border border-cyan-600/25 text-[#1b6e84] shadow-sm transition-all">
+                同步滚动
+              </button>
+              <label class="cursor-pointer px-3 py-1 rounded-full text-xs font-medium bg-white/85 hover:bg-white border border-slate-200/80 text-slate-700 shadow-sm transition-all">
                 上传图片
                 <input id="studioImageUploadInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" />
               </label>
-              <span id="studioStatusText" class="text-[11px] font-mono-code text-slate-500">就绪</span>
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-mono-code text-slate-500">
+                <span id="studioStatusDot" class="studio-status-dot w-1.5 h-1.5 rounded-full bg-[#2b7f95]"></span>
+                <span id="studioStatusText">就绪</span>
+              </span>
             </div>
           </div>
 
           <!-- Split Markdown Editor & Rust Live Preview -->
           <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
-            <div>
+            <div id="studioEditorDropZone" class="studio-drop-zone relative">
               <textarea
                 id="studioMarkdown"
                 rows="22"
                 placeholder="## 1. 开始书写&#10;&#10;支持 GFM 表格、代码高亮（如 ```rust title=main.rs）以及拖拽/粘贴图片..."
-                class="w-full h-[520px] p-4 rounded-2xl font-mono-code text-[13px] leading-relaxed bg-white/85 focus:bg-white border border-slate-200/80 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#3b97ad]/30 resize-y"
+                class="w-full h-[520px] p-4 rounded-2xl font-mono-code text-[13px] leading-relaxed bg-white/85 focus:bg-white border border-slate-200/80 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#3b97ad]/30 resize-y transition-shadow"
               ></textarea>
+              <div class="studio-drop-overlay" aria-hidden="true">
+                <div class="liquid-glass rounded-2xl px-5 py-3 text-xs font-medium text-[#1b6e84] border border-cyan-600/30 shadow-lg">
+                  松开鼠标即可上传图片并插入当前光标处
+                </div>
+              </div>
             </div>
-            <div class="reading-sheet rounded-2xl p-5 h-[520px] overflow-y-auto">
+            <div id="studioPreviewPane" class="reading-sheet rounded-2xl p-5 h-[520px] overflow-y-auto">
               <div class="text-[10.5px] font-mono-code text-slate-400 uppercase tracking-wider mb-3 pb-2 border-b border-slate-200/70 flex items-center justify-between">
                 <span>Rust 服务端实时预览</span>
                 <span id="studioReadTimeBadge">~1 min read</span>
