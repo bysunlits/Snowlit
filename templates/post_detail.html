@@ -24,6 +24,11 @@
             <button type="button" data-font="relaxed" class="font-size-btn px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition-all">舒朗长读</button>
           </div>
 
+          <button id="toggleZenModeBtn" type="button" title="切换专注阅读模式 (快捷键 Z)" aria-pressed="false" class="zen-toggle-btn glass-lift liquid-glass hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-slate-700 hover:text-[#1b6e84] transition-all">
+            <span class="zen-toggle-dot w-1.5 h-1.5 rounded-full bg-slate-300 transition-all"></span>
+            <span id="zenModeLabel">专注</span>
+          </button>
+
           <button id="mobileTocBtn" type="button" class="lg:hidden liquid-glass px-3 py-1.5 rounded-full text-xs font-medium text-slate-700">
             目录 ▾
           </button>
@@ -48,7 +53,7 @@
       </div>
 
       <!-- Main 2-Column Deep Reading Layout -->
-      <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_250px] gap-7 items-start">
+      <div id="detailLayoutGrid" class="detail-layout-grid grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_250px] gap-7 items-start">
         <article id="detailArticleSheet" class="reading-sheet rounded-[28px] px-5 sm:px-11 py-8 sm:py-12 animate-rise">
           <header class="pb-7 mb-8 border-b border-slate-200/75">
             <div class="flex flex-wrap items-center gap-2 text-xs font-mono-code mb-3.5">
@@ -167,7 +172,7 @@
         </article>
 
         <!-- Sticky Right Liquid Glass TOC -->
-        <aside class="hidden lg:block sticky top-24 space-y-4">
+        <aside id="detailTocAside" class="detail-toc-aside hidden lg:block sticky top-24 space-y-4">
           <div class="liquid-glass rounded-2xl p-4">
             <div class="flex items-center justify-between mb-3">
               <span class="text-xs font-medium text-slate-500">目录</span>
