@@ -160,19 +160,53 @@
   }
 
   function attachGlassSpecularTracking() {
-    document.addEventListener("pointermove", (e) => {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let pointerX = 0;
+    let pointerY = 0;
+    let rafPending = false;
+    const PROX_MARGIN = 120;
+
+    function updateCards() {
+      rafPending = false;
       const cards = document.querySelectorAll(".liquid-glass-interactive");
       cards.forEach((card) => {
         const rect = card.getBoundingClientRect();
-        if (
-          e.clientX >= rect.left - 80 &&
-          e.clientX <= rect.right + 80 &&
-          e.clientY >= rect.top - 80 &&
-          e.clientY <= rect.bottom + 80
-        ) {
-          card.style.setProperty("--mx", `${(e.clientX - rect.left).toFixed(0)}px`);
-          card.style.setProperty("--my", `${(e.clientY - rect.top).toFixed(0)}px`);
+        const dxEdge = Math.max(rect.left - pointerX, 0, pointerX - rect.right);
+        const dyEdge = Math.max(rect.top - pointerY, 0, pointerY - rect.bottom);
+        const dist = Math.hypot(dxEdge, dyEdge);
+
+        if (dist <= PROX_MARGIN) {
+          const localX = pointerX - rect.left;
+          const localY = pointerY - rect.top;
+          const cx = rect.width * 0.5;
+          const cy = rect.height * 0.5;
+          const angleDeg = (Math.atan2(localY - cy, localX - cx) * 180) / Math.PI + 90;
+          const prox = Math.max(0, Math.min(1, 1 - dist / PROX_MARGIN));
+
+          card.style.setProperty("--mx", `${localX.toFixed(1)}px`);
+          card.style.setProperty("--my", `${localY.toFixed(1)}px`);
+          card.style.setProperty("--glass-angle", `${angleDeg.toFixed(1)}deg`);
+          card.style.setProperty("--glass-prox", prox.toFixed(3));
+        } else if (card.style.getPropertyValue("--glass-prox") !== "0") {
+          card.style.setProperty("--glass-prox", "0");
         }
+      });
+    }
+
+    document.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "touch") return;
+      pointerX = e.clientX;
+      pointerY = e.clientY;
+      if (!rafPending) {
+        rafPending = true;
+        requestAnimationFrame(updateCards);
+      }
+    }, { passive: true });
+
+    document.addEventListener("pointerleave", () => {
+      document.querySelectorAll(".liquid-glass-interactive").forEach((card) => {
+        card.style.setProperty("--glass-prox", "0");
       });
     });
   }
