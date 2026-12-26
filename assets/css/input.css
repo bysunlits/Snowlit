@@ -587,6 +587,55 @@ input[type="range"].glass-slider::-webkit-slider-thumb:hover {
   @apply bg-white outline-none ring-2 ring-[#3b97ad]/30;
 }
 
+/* Writing Studio Tactile Dropzone & Live Status Pulse */
+.studio-drop-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1rem;
+  border: 1.5px dashed rgba(43, 127, 149, 0.52);
+  background: rgba(242, 249, 253, 0.72);
+  backdrop-filter: blur(8px) saturate(145%);
+  -webkit-backdrop-filter: blur(8px) saturate(145%);
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.985);
+  transition: opacity 0.24s var(--spring-ease), transform 0.28s var(--spring-ease);
+}
+
+.studio-drop-zone.is-dragging .studio-drop-overlay {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.studio-status-dot {
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.studio-status-dot[data-state="busy"] {
+  background: #e59352;
+  box-shadow: 0 0 0 3px rgba(229, 147, 82, 0.22);
+  animation: quorumPulse 1.4s ease-in-out infinite;
+}
+
+.studio-status-dot[data-state="dirty"] {
+  background: #e59352;
+}
+
+.studio-status-dot[data-state="error"] {
+  background: #dc666c;
+  box-shadow: 0 0 0 3px rgba(220, 102, 108, 0.2);
+}
+
+.studio-sync-btn:not(.is-active) {
+  color: #64748b;
+  border-color: rgba(203, 213, 225, 0.8);
+  opacity: 0.76;
+}
+
 /* Classic Linux Terminal Overlay (Alt+L) */
 .linux-term-backdrop {
   position: fixed;

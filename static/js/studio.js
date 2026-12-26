@@ -17,8 +17,13 @@
     techExtras: document.getElementById("studioTechExtras"),
     essayExtras: document.getElementById("studioEssayExtras"),
     markdown: document.getElementById("studioMarkdown"),
+    previewPane: document.getElementById("studioPreviewPane"),
     previewBody: document.getElementById("studioPreviewBody"),
     readTimeBadge: document.getElementById("studioReadTimeBadge"),
+    wordCountBadge: document.getElementById("studioWordCountBadge"),
+    syncScrollBtn: document.getElementById("studioSyncScrollBtn"),
+    dropZone: document.getElementById("studioEditorDropZone"),
+    statusDot: document.getElementById("studioStatusDot"),
     statusText: document.getElementById("studioStatusText"),
     saveDraftBtn: document.getElementById("studioSaveDraftBtn"),
     publishBtn: document.getElementById("studioPublishBtn"),
@@ -26,9 +31,22 @@
   };
 
   let previewTimer = null;
+  let syncScrollEnabled = true;
+  let syncingFrom = null;
+  let syncReleaseTimer = null;
+  let dragDepth = 0;
 
-  function setStatus(text) {
+  function setStatus(text, state = "idle") {
     if (els.statusText) els.statusText.textContent = text;
+    if (els.statusDot) els.statusDot.dataset.state = state;
+  }
+
+  function updateWordCount() {
+    if (!els.markdown || !els.wordCountBadge) return;
+    const raw = els.markdown.value || "";
+    const chars = raw.replace(/\s+/g, "").length;
+    const lines = raw ? raw.split(/\r?\n/).length : 0;
+    els.wordCountBadge.textContent = `${chars.toLocaleString()} 字 · ${lines} 行`;
   }
 
   function syncCategoryExtras() {
@@ -56,6 +74,7 @@
       if (els.pullQuote) els.pullQuote.value = post.pull_quote || "";
       if (els.markdown) els.markdown.value = post.content_md || "";
       syncCategoryExtras();
+      updateWordCount();
       requestLivePreview();
     } catch (_) {}
   }
@@ -86,8 +105,41 @@
   }
 
   function schedulePreview() {
+    updateWordCount();
+    setStatus("有未保存修改", "dirty");
     if (previewTimer) clearTimeout(previewTimer);
     previewTimer = setTimeout(requestLivePreview, 260);
+  }
+
+  function bindSyncScroll() {
+    if (!els.markdown || !els.previewPane) return;
+
+    function mirrorScroll(source, target, tag) {
+      if (!syncScrollEnabled || (syncingFrom && syncingFrom !== tag)) return;
+      const maxSrc = Math.max(1, source.scrollHeight - source.clientHeight);
+      const ratio = source.scrollTop / maxSrc;
+      const maxDst = Math.max(0, target.scrollHeight - target.clientHeight);
+      syncingFrom = tag;
+      target.scrollTop = ratio * maxDst;
+      if (syncReleaseTimer) clearTimeout(syncReleaseTimer);
+      syncReleaseTimer = setTimeout(() => {
+        syncingFrom = null;
+      }, 60);
+    }
+
+    els.markdown.addEventListener("scroll", () => mirrorScroll(els.markdown, els.previewPane, "editor"), { passive: true });
+    els.previewPane.addEventListener("scroll", () => mirrorScroll(els.previewPane, els.markdown, "preview"), { passive: true });
+
+    if (els.syncScrollBtn) {
+      els.syncScrollBtn.addEventListener("click", () => {
+        syncScrollEnabled = !syncScrollEnabled;
+        els.syncScrollBtn.classList.toggle("is-active", syncScrollEnabled);
+        els.syncScrollBtn.setAttribute("aria-pressed", syncScrollEnabled ? "true" : "false");
+        if (window.showToast) {
+          window.showToast(syncScrollEnabled ? "已开启双栏同步滚动" : "已关闭双栏同步滚动");
+        }
+      });
+    }
   }
 
   function collectPayload(status) {
@@ -124,7 +176,7 @@
     const url = isUpdate ? `/api/admin/posts/${id}` : "/api/admin/posts";
     const method = isUpdate ? "PUT" : "POST";
 
-    setStatus(status === "published" ? "正在发布..." : "正在保存草稿...");
+    setStatus(status === "published" ? "正在发布..." : "正在保存草稿...", "busy");
     try {
       const resp = await fetch(url, {
         method,
@@ -138,12 +190,12 @@
 
       const data = await resp.json().catch(() => ({}));
       if (!resp.ok) {
-        setStatus("保存失败");
+        setStatus("保存失败", "error");
         if (window.showToast) window.showToast(data.error || `保存失败 (HTTP ${resp.status})`);
         return;
       }
 
-      setStatus(status === "published" ? "已秒发上线" : "草稿已落盘");
+      setStatus(status === "published" ? "已秒发上线" : "草稿已落盘", "idle");
       if (window.showToast) {
         window.showToast(status === "published" ? `发布成功：/posts/${data.slug}` : "草稿已保存到 SQLite");
       }
@@ -154,14 +206,14 @@
         els.slug.value = data.slug;
       }
     } catch (err) {
-      setStatus("网络错误");
+      setStatus("网络错误", "error");
       if (window.showToast) window.showToast("网络请求异常，请重试");
     }
   }
 
   async function uploadImageFile(file) {
     if (!file) return;
-    setStatus("正在上传图片...");
+    setStatus("正在上传图片...", "busy");
     const form = new FormData();
     form.append("file", file);
     try {
@@ -173,16 +225,16 @@
       });
       const data = await resp.json().catch(() => ({}));
       if (!resp.ok) {
-        setStatus("上传失败");
+        setStatus("上传失败", "error");
         if (window.showToast) window.showToast(data.error || "图片上传失败");
         return;
       }
       insertAtCursor(`\n![${file.name}](${data.url})\n`);
-      setStatus("图片已上传并插入");
+      setStatus("图片已上传并插入", "idle");
       schedulePreview();
       if (window.showToast) window.showToast("图片已压缩落盘并插入正文");
     } catch (_) {
-      setStatus("上传异常");
+      setStatus("上传异常", "error");
     }
   }
 
@@ -200,6 +252,8 @@
   document.addEventListener("DOMContentLoaded", () => {
     hydrateEditingPost();
     syncCategoryExtras();
+    updateWordCount();
+    bindSyncScroll();
 
     if (els.category) els.category.addEventListener("change", syncCategoryExtras);
     if (els.markdown) {
@@ -221,9 +275,22 @@
         }
       });
 
-      // Drag and drop image file into editor
-      els.markdown.addEventListener("dragover", (e) => e.preventDefault());
-      els.markdown.addEventListener("drop", (e) => {
+      // Drag and drop image file into editor with liquid-glass veil feedback
+      const dropTarget = els.dropZone || els.markdown;
+      dropTarget.addEventListener("dragenter", (e) => {
+        if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files")) {
+          dragDepth += 1;
+          if (els.dropZone) els.dropZone.classList.add("is-dragging");
+        }
+      });
+      dropTarget.addEventListener("dragleave", () => {
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0 && els.dropZone) els.dropZone.classList.remove("is-dragging");
+      });
+      dropTarget.addEventListener("dragover", (e) => e.preventDefault());
+      dropTarget.addEventListener("drop", (e) => {
+        dragDepth = 0;
+        if (els.dropZone) els.dropZone.classList.remove("is-dragging");
         const files = e.dataTransfer && e.dataTransfer.files;
         if (files && files.length > 0 && files[0].type.startsWith("image/")) {
           e.preventDefault();
