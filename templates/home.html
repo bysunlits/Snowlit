@@ -62,17 +62,19 @@
     <!-- Optical Shallow-DOF Frost Blur & Seamless Alabaster Horizon Melt -->
     <div class="hero-horizon-blur" aria-hidden="true"></div>
     <div class="hero-horizon-melt" aria-hidden="true"></div>
+    <div id="heroScrollVeil" class="hero-scroll-veil" aria-hidden="true"></div>
 
     <!-- Subtle Bottom-Center Soft Scroll Cue -->
-    <div class="absolute inset-x-0 bottom-7 sm:bottom-9 z-10 flex justify-center pointer-events-none">
+    <div id="heroScrollCueWrap" class="hero-scroll-cue-wrap absolute inset-x-0 bottom-7 sm:bottom-9 z-10 flex justify-center pointer-events-none">
       <button
         id="heroScrollCueBtn"
         type="button"
         aria-label="向下浏览内容"
-        class="pointer-events-auto group flex flex-col items-center gap-1.5 focus:outline-none"
+        class="hero-scroll-cue-btn pointer-events-auto group relative flex flex-col items-center gap-1.5 focus:outline-none"
       >
-        <span class="scroll-chevron-float w-9 h-9 rounded-full bg-white/65 hover:bg-white/90 backdrop-blur-xl border border-white/90 shadow-sm flex items-center justify-center text-[#2b7f95] transition-colors">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <span class="scroll-cue-ring" aria-hidden="true"></span>
+        <span class="scroll-chevron-float relative z-10 w-10 h-10 rounded-full bg-white/70 hover:bg-white/95 backdrop-blur-xl border border-white/90 shadow-sm flex items-center justify-center text-[#2b7f95] transition-all duration-300 group-hover:scale-110 group-active:scale-95">
+          <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-y-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </span>
