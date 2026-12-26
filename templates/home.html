@@ -13,28 +13,32 @@
 {% block splash %}
   <!-- Opening Frost-Melt Splash Loader (Plays once per session while Hero decodes) -->
   <div id="frostSplash" class="frost-splash" role="status" aria-label="正在加载初雪画布">
-    <div class="flex flex-col items-center gap-4">
-      <div class="w-12 h-12 rounded-full bg-white/80 border border-white shadow-sm flex items-center justify-center">
-        {% if !brand.icon_url.is_empty() %}
-        <img src="{{ brand.icon_url }}" alt="" class="w-7 h-7 object-contain splash-crystal" />
-        {% else %}
-        <svg class="w-6 h-6 text-[#2b7f95] splash-crystal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <g>
-            <path d="M12 2.5v19M9.6 4.8L12 7.1l2.4-2.3M9.6 19.2L12 16.9l2.4 2.3"/>
-          </g>
-          <g transform="rotate(60 12 12)">
-            <path d="M12 2.5v19M9.6 4.8L12 7.1l2.4-2.3M9.6 19.2L12 16.9l2.4 2.3"/>
-          </g>
-          <g transform="rotate(120 12 12)">
-            <path d="M12 2.5v19M9.6 4.8L12 7.1l2.4-2.3M9.6 19.2L12 16.9l2.4 2.3"/>
-          </g>
-        </svg>
-        {% endif %}
+    <div class="splash-emblem flex flex-col items-center gap-4">
+      <div class="relative flex items-center justify-center">
+        <span class="splash-halo-ring" aria-hidden="true"></span>
+        <span class="splash-halo-ring splash-halo-ring-delay" aria-hidden="true"></span>
+        <div class="relative z-10 w-12 h-12 rounded-full bg-white/85 border border-white shadow-sm flex items-center justify-center">
+          {% if !brand.icon_url.is_empty() %}
+          <img src="{{ brand.icon_url }}" alt="" class="w-7 h-7 object-contain splash-crystal" />
+          {% else %}
+          <svg class="w-6 h-6 text-[#2b7f95] splash-crystal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <g>
+              <path d="M12 2.5v19M9.6 4.8L12 7.1l2.4-2.3M9.6 19.2L12 16.9l2.4 2.3"/>
+            </g>
+            <g transform="rotate(60 12 12)">
+              <path d="M12 2.5v19M9.6 4.8L12 7.1l2.4-2.3M9.6 19.2L12 16.9l2.4 2.3"/>
+            </g>
+            <g transform="rotate(120 12 12)">
+              <path d="M12 2.5v19M9.6 4.8L12 7.1l2.4-2.3M9.6 19.2L12 16.9l2.4 2.3"/>
+            </g>
+          </svg>
+          {% endif %}
+        </div>
       </div>
-      <div class="w-36 h-[2px] rounded-full bg-slate-300/45 overflow-hidden">
-        <div id="splashProgressBar" class="h-full w-0 bg-gradient-to-r from-[#2b7f95] via-[#67bacd] to-[#e59352] transition-[width] duration-200 ease-out"></div>
+      <div class="w-36 h-[2.5px] rounded-full bg-slate-300/45 overflow-hidden">
+        <div id="splashProgressBar" class="splash-progress-bar h-full w-0 bg-gradient-to-r from-[#2b7f95] via-[#67bacd] to-[#e59352] transition-[width] duration-300 ease-out"></div>
       </div>
-      <div class="font-serif-editorial text-xs tracking-[0.26em] text-slate-500">{{ brand.splash() }}</div>
+      <div class="splash-tagline font-serif-editorial text-xs tracking-[0.26em] text-slate-500">{{ brand.splash() }}</div>
     </div>
   </div>
 {% endblock %}
