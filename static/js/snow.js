@@ -1,7 +1,22 @@
 // Global atmosphere: frostSplash, snowfall canvas, Liquid Glass specular tracking, nav morphing, toast
 (() => {
   const pageMode = document.body.dataset.page || "hero";
-  let snowMotesActive = true;
+  const SNOW_STORAGE_KEY = "snowlit_snow_active";
+  const prefersReducedMotion = Boolean(
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+
+  function readInitialSnowState() {
+    if (prefersReducedMotion) return false;
+    try {
+      const saved = localStorage.getItem(SNOW_STORAGE_KEY);
+      if (saved === "0") return false;
+      if (saved === "1") return true;
+    } catch (_) {}
+    return true;
+  }
+
+  let snowMotesActive = readInitialSnowState();
   let toastTimer = null;
 
   window.showToast = function showToast(msg) {
@@ -69,7 +84,17 @@
     let width = 0;
     let height = 0;
     const motes = [];
-    const MOTE_COUNT = 42;
+    const ripples = [];
+    const bursts = [];
+    const MOTE_COUNT = 54;
+    let snowFade = snowMotesActive ? 1 : 0;
+    let paused = document.hidden;
+    let rafId = 0;
+
+    // Gentle pointer breeze state
+    const pointer = { x: -9999, y: -9999, vx: 0, vy: 0, active: false };
+    let lastClientX = null;
+    let lastClientY = null;
 
     function resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -80,15 +105,26 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
+    // 3 optical depth planes: 0 = far bokeh, 1 = mid drifting mote, 2 = near crystal glint
     for (let i = 0; i < MOTE_COUNT; i++) {
+      const roll = Math.random();
+      const depth = roll < 0.28 ? 0 : (roll < 0.78 ? 1 : 2);
+      const radius = depth === 0
+        ? 2.8 + Math.random() * 2.4
+        : (depth === 1 ? 1.3 + Math.random() * 1.5 : 1.0 + Math.random() * 1.1);
+      const depthSpeed = depth === 0 ? 0.55 : (depth === 1 ? 1.0 : 1.38);
+
       motes.push({
         x: Math.random() * window.innerWidth,
         y: Math.random() * window.innerHeight,
-        r: 1.2 + Math.random() * 2.2,
-        vx: 0.10 + Math.random() * 0.22,
-        vy: 0.22 + Math.random() * 0.36,
+        r: radius,
+        depth,
+        vx: (0.08 + Math.random() * 0.20) * depthSpeed,
+        vy: (0.20 + Math.random() * 0.34) * depthSpeed,
+        breezeX: 0,
+        breezeY: 0,
         phase: Math.random() * Math.PI * 2,
-        warm: Math.random() > 0.55
+        warm: Math.random() > 0.56
       });
     }
 
@@ -110,53 +146,243 @@
       });
     }
 
+    document.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "touch") return;
+      if (lastClientX !== null && lastClientY !== null) {
+        const dx = Math.max(-28, Math.min(28, e.clientX - lastClientX));
+        const dy = Math.max(-28, Math.min(28, e.clientY - lastClientY));
+        pointer.vx = pointer.vx * 0.65 + dx * 0.35;
+        pointer.vy = pointer.vy * 0.65 + dy * 0.35;
+      }
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.active = true;
+      lastClientX = e.clientX;
+      lastClientY = e.clientY;
+    }, { passive: true });
+
+    document.addEventListener("pointerleave", () => {
+      pointer.active = false;
+      lastClientX = null;
+      lastClientY = null;
+    });
+
+    // Click on ambient whitespace or hero releases a delicate ice-crystal ripple
+    document.addEventListener("click", (e) => {
+      if (!snowMotesActive || prefersReducedMotion) return;
+      const interactive = e.target && e.target.closest
+        ? e.target.closest("a, button, input, textarea, select, label, pre, code, .linux-term-window")
+        : null;
+      if (interactive) return;
+
+      const onHero = pageMode === "hero" && window.scrollY < window.innerHeight * 0.72;
+      ripples.push({
+        x: e.clientX,
+        y: e.clientY,
+        r: 4,
+        maxR: onHero ? 44 : 34,
+        alpha: onHero ? 0.55 : 0.36,
+        onHero
+      });
+
+      const sparkCount = onHero ? 9 : 6;
+      for (let i = 0; i < sparkCount; i++) {
+        const angle = (Math.PI * 2 * i) / sparkCount + (Math.random() - 0.5) * 0.35;
+        const speed = 0.9 + Math.random() * 1.4;
+        bursts.push({
+          x: e.clientX,
+          y: e.clientY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.25,
+          r: 1.1 + Math.random() * 1.3,
+          life: 1,
+          warm: Math.random() > 0.55,
+          onHero
+        });
+      }
+    });
+
+    function drawCrystalGlint(x, y, r, alpha, warm, onHero) {
+      const arm = r * 2.7;
+      ctx.save();
+      ctx.strokeStyle = onHero
+        ? (warm ? `rgba(255, 244, 224, ${(alpha * 0.85).toFixed(3)})` : `rgba(240, 252, 255, ${(alpha * 0.9).toFixed(3)})`)
+        : (warm ? `rgba(229, 155, 96, ${(alpha * 0.65).toFixed(3)})` : `rgba(72, 158, 178, ${(alpha * 0.72).toFixed(3)})`);
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      ctx.moveTo(x - arm, y);
+      ctx.lineTo(x + arm, y);
+      ctx.moveTo(x, y - arm);
+      ctx.lineTo(x, y + arm);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     function tick() {
+      if (paused) {
+        rafId = 0;
+        return;
+      }
+
       if (heroImg && pageMode === "hero") {
         curPx += (targetPx - curPx) * 0.06;
         curPy += (targetPy - curPy) * 0.06;
         heroImg.style.transform = `translate3d(${curPx.toFixed(2)}px, ${curPy.toFixed(2)}px, 0) scale(1.035)`;
       }
 
+      const targetFade = snowMotesActive ? 1 : 0;
+      snowFade += (targetFade - snowFade) * 0.08;
+      if (Math.abs(targetFade - snowFade) < 0.004) snowFade = targetFade;
+
+      pointer.vx *= 0.9;
+      pointer.vy *= 0.9;
+
       ctx.clearRect(0, 0, width, height);
-      if (snowMotesActive) {
+
+      if (snowFade > 0.005) {
         const isDetail = pageMode === "detail" || pageMode === "about" || pageMode === "studio";
         const onHero = pageMode === "hero" && window.scrollY < window.innerHeight * 0.72;
         const activeCount = isDetail ? Math.floor(motes.length * 0.62) : motes.length;
         const speedScale = isDetail ? 0.72 : 1.0;
+        const breezeRadius = 148;
+        const breezeRadiusSq = breezeRadius * breezeRadius;
+        const breezeSpeed = Math.hypot(pointer.vx, pointer.vy);
 
         for (let i = 0; i < activeCount; i++) {
           const m = motes[i];
-          m.phase += 0.015 * speedScale;
-          m.x += (m.vx + Math.sin(m.phase) * 0.22) * speedScale;
-          m.y += m.vy * speedScale;
-          if (m.y > height + 10) {
-            m.y = -10;
+          m.phase += (0.013 + m.depth * 0.004) * speedScale;
+
+          if (pointer.active && breezeSpeed > 0.25) {
+            const dx = m.x - pointer.x;
+            const dy = m.y - pointer.y;
+            const distSq = dx * dx + dy * dy;
+            if (distSq < breezeRadiusSq) {
+              const dist = Math.sqrt(distSq) || 1;
+              const falloff = 1 - dist / breezeRadius;
+              const depthGain = m.depth === 0 ? 0.25 : (m.depth === 1 ? 0.62 : 1.05);
+              // Combine directional wake with subtle radial parting
+              m.breezeX += (pointer.vx * 0.055 + (dx / dist) * 0.14) * falloff * depthGain;
+              m.breezeY += (pointer.vy * 0.055 + (dy / dist) * 0.14) * falloff * depthGain;
+            }
+          }
+
+          m.breezeX *= 0.94;
+          m.breezeY *= 0.94;
+
+          m.x += (m.vx + Math.sin(m.phase) * (0.18 + m.depth * 0.06)) * speedScale + m.breezeX;
+          m.y += m.vy * speedScale + m.breezeY;
+
+          if (m.y > height + 14) {
+            m.y = -12;
             m.x = Math.random() * width;
+            m.breezeX = 0;
+            m.breezeY = 0;
+          } else if (m.y < -18) {
+            m.y = height + 10;
           }
-          if (m.x > width + 10) m.x = -10;
+          if (m.x > width + 14) m.x = -12;
+          else if (m.x < -14) m.x = width + 12;
 
-          const pulse = 0.5 + 0.5 * Math.sin(m.phase * 1.3);
-          ctx.beginPath();
-          ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-
+          const pulse = 0.5 + 0.5 * Math.sin(m.phase * 1.35);
+          let alpha;
           if (onHero) {
-            const alpha = 0.30 + 0.45 * pulse;
-            ctx.fillStyle = m.warm
-              ? `rgba(255, 238, 212, ${alpha.toFixed(3)})`
-              : `rgba(232, 250, 255, ${alpha.toFixed(3)})`;
+            const depthOpacity = m.depth === 0 ? 0.52 : (m.depth === 1 ? 0.85 : 1.0);
+            alpha = (0.28 + 0.46 * pulse) * depthOpacity * snowFade;
           } else {
-            const baseAlpha = isDetail ? 0.16 : 0.26;
-            const alpha = baseAlpha + (isDetail ? 0.14 : 0.24) * pulse;
-            ctx.fillStyle = m.warm
-              ? `rgba(229, 155, 96, ${(alpha * 0.72).toFixed(3)})`
-              : `rgba(104, 174, 196, ${alpha.toFixed(3)})`;
+            const baseAlpha = isDetail ? 0.14 : 0.22;
+            const depthOpacity = m.depth === 0 ? 0.45 : (m.depth === 1 ? 0.85 : 1.0);
+            alpha = (baseAlpha + (isDetail ? 0.13 : 0.22) * pulse) * depthOpacity * snowFade;
           }
-          ctx.fill();
+
+          if (m.depth === 0) {
+            // Far plane soft bokeh halo
+            const grad = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r * 1.75);
+            if (onHero) {
+              const rgb = m.warm ? "255, 240, 218" : "230, 248, 255";
+              grad.addColorStop(0, `rgba(${rgb}, ${alpha.toFixed(3)})`);
+              grad.addColorStop(1, `rgba(${rgb}, 0)`);
+            } else {
+              const rgb = m.warm ? "229, 155, 96" : "104, 174, 196";
+              grad.addColorStop(0, `rgba(${rgb}, ${(alpha * 0.78).toFixed(3)})`);
+              grad.addColorStop(1, `rgba(${rgb}, 0)`);
+            }
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.r * 1.75, 0, Math.PI * 2);
+            ctx.fillStyle = grad;
+            ctx.fill();
+          } else {
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+            if (onHero) {
+              ctx.fillStyle = m.warm
+                ? `rgba(255, 238, 212, ${alpha.toFixed(3)})`
+                : `rgba(232, 250, 255, ${alpha.toFixed(3)})`;
+            } else {
+              ctx.fillStyle = m.warm
+                ? `rgba(229, 155, 96, ${(alpha * 0.72).toFixed(3)})`
+                : `rgba(104, 174, 196, ${alpha.toFixed(3)})`;
+            }
+            ctx.fill();
+
+            if (m.depth === 2 && pulse > 0.74) {
+              drawCrystalGlint(m.x, m.y, m.r, alpha * (pulse - 0.55) * 1.8, m.warm, onHero);
+            }
+          }
         }
       }
-      requestAnimationFrame(tick);
+
+      // Render click snow-crystal ripple rings
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        rp.r += (rp.maxR - rp.r) * 0.11;
+        rp.alpha *= 0.91;
+        if (rp.alpha < 0.015) {
+          ripples.splice(i, 1);
+          continue;
+        }
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+        ctx.strokeStyle = rp.onHero
+          ? `rgba(255, 255, 255, ${rp.alpha.toFixed(3)})`
+          : `rgba(72, 158, 178, ${(rp.alpha * 0.7).toFixed(3)})`;
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+      }
+
+      // Render burst ice sparks
+      for (let i = bursts.length - 1; i >= 0; i--) {
+        const sp = bursts[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vx *= 0.95;
+        sp.vy = sp.vy * 0.95 + 0.025;
+        sp.life -= 0.026;
+        if (sp.life <= 0) {
+          bursts.splice(i, 1);
+          continue;
+        }
+        const a = sp.life * (sp.onHero ? 0.75 : 0.48);
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.r * sp.life, 0, Math.PI * 2);
+        ctx.fillStyle = sp.onHero
+          ? (sp.warm ? `rgba(255, 240, 214, ${a.toFixed(3)})` : `rgba(235, 251, 255, ${a.toFixed(3)})`)
+          : (sp.warm ? `rgba(229, 155, 96, ${a.toFixed(3)})` : `rgba(59, 151, 173, ${a.toFixed(3)})`);
+        ctx.fill();
+      }
+
+      rafId = requestAnimationFrame(tick);
     }
-    requestAnimationFrame(tick);
+
+    document.addEventListener("visibilitychange", () => {
+      paused = document.hidden;
+      if (!paused && !rafId) {
+        rafId = requestAnimationFrame(tick);
+      }
+    });
+
+    if (!paused) {
+      rafId = requestAnimationFrame(tick);
+    }
   }
 
   function attachGlassSpecularTracking() {
@@ -177,6 +403,16 @@
     });
   }
 
+  function syncSnowToggleUi(dot, label, btn) {
+    if (dot) {
+      dot.className = snowMotesActive
+        ? "h-1.5 w-1.5 rounded-full bg-[#3b97ad] shadow-[0_0_6px_rgba(59,151,173,0.75)] transition-all duration-300"
+        : "h-1.5 w-1.5 rounded-full bg-slate-300 transition-all duration-300";
+    }
+    if (label) label.textContent = snowMotesActive ? "落雪" : "静谧";
+    if (btn) btn.setAttribute("aria-pressed", snowMotesActive ? "true" : "false");
+  }
+
   function initNavAndScroll() {
     const navCapsule = document.getElementById("topNavCapsule");
     const toggleBtn = document.getElementById("toggleSnowMotesBtn");
@@ -185,15 +421,18 @@
     const scrollCue = document.getElementById("heroScrollCueBtn");
     const backTop = document.getElementById("footerBackTopBtn");
 
+    syncSnowToggleUi(dot, label, toggleBtn);
+
     if (toggleBtn) {
       toggleBtn.addEventListener("click", () => {
         snowMotesActive = !snowMotesActive;
-        if (dot) {
-          dot.className = snowMotesActive
-            ? "h-1.5 w-1.5 rounded-full bg-[#3b97ad] shadow-[0_0_6px_rgba(59,151,173,0.75)]"
-            : "h-1.5 w-1.5 rounded-full bg-slate-300";
+        try {
+          localStorage.setItem(SNOW_STORAGE_KEY, snowMotesActive ? "1" : "0");
+        } catch (_) {}
+        syncSnowToggleUi(dot, label, toggleBtn);
+        if (window.showToast) {
+          window.showToast(snowMotesActive ? "已开启微风落雪" : "已切换至静谧模式");
         }
-        if (label) label.textContent = snowMotesActive ? "落雪" : "静谧";
       });
     }
 
