@@ -220,8 +220,67 @@
     }
   }
 
+  function initAmbientCausticsDrift() {
+    const ambient = document.querySelector(".ambient-snow-canvas");
+    if (!ambient) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let targetX = 0, targetY = 0, curX = 0, curY = 0;
+    let targetScrollY = 0, curScrollY = 0;
+    let rafId = 0;
+
+    function schedule() {
+      if (rafId) return;
+      rafId = requestAnimationFrame(step);
+    }
+
+    function step() {
+      rafId = 0;
+      curX += (targetX - curX) * 0.05;
+      curY += (targetY - curY) * 0.05;
+      curScrollY += (targetScrollY - curScrollY) * 0.08;
+
+      ambient.style.setProperty("--ambient-shift-x", `${curX.toFixed(2)}px`);
+      ambient.style.setProperty("--ambient-shift-y", `${curY.toFixed(2)}px`);
+      ambient.style.setProperty("--ambient-scroll-y", `${curScrollY.toFixed(2)}px`);
+
+      if (
+        Math.abs(targetX - curX) > 0.08 ||
+        Math.abs(targetY - curY) > 0.08 ||
+        Math.abs(targetScrollY - curScrollY) > 0.08
+      ) {
+        schedule();
+      }
+    }
+
+    const onScroll = () => {
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      targetScrollY = (progress - 0.5) * -46;
+      schedule();
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "touch") return;
+      const nx = e.clientX / Math.max(1, window.innerWidth) - 0.5;
+      const ny = e.clientY / Math.max(1, window.innerHeight) - 0.5;
+      targetX = nx * 24;
+      targetY = ny * 18;
+      schedule();
+    }, { passive: true });
+    document.addEventListener("pointerleave", () => {
+      targetX = 0;
+      targetY = 0;
+      schedule();
+    });
+
+    onScroll();
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     initFrostSplash();
+    initAmbientCausticsDrift();
     initSnowCanvas();
     attachGlassSpecularTracking();
     initNavAndScroll();
