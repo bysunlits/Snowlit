@@ -60,25 +60,95 @@ body {
   font-family: "JetBrains Mono", "SF Mono", Menlo, Monaco, Consolas, monospace;
 }
 
-/* Ambient Sunlit Snow Caustics */
+/* Ambient Sunlit Snow Caustics (Breathing Optical Light Field) */
 .ambient-snow-canvas {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(62rem 44rem at 14% 22%, rgba(246, 192, 138, 0.16), transparent 68%),
-    radial-gradient(56rem 46rem at 86% 36%, rgba(114, 184, 204, 0.16), transparent 70%),
-    radial-gradient(50rem 42rem at 48% 82%, rgba(168, 182, 214, 0.14), transparent 72%),
-    linear-gradient(180deg, #f3f1ed 0%, #f3f6f9 45%, #eef3f7 100%);
+  overflow: hidden;
+  background: linear-gradient(180deg, #f3f1ed 0%, #f3f6f9 45%, #eef3f7 100%);
   transition: opacity 0.6s var(--spring-ease);
 }
 
-body.reading-quiet-mode .ambient-snow-canvas {
+.ambient-snow-canvas::before,
+.ambient-snow-canvas::after {
+  content: "";
+  position: absolute;
+  inset: -14%;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition: opacity 0.8s var(--spring-ease);
+}
+
+/* Warm apricot morning sun & soft periwinkle snow shadow lobe */
+.ambient-snow-canvas::before {
   background:
-    radial-gradient(55rem 40rem at 16% 18%, rgba(246, 192, 138, 0.06), transparent 70%),
-    radial-gradient(55rem 42rem at 84% 30%, rgba(114, 184, 204, 0.07), transparent 70%),
-    linear-gradient(180deg, #f6f7f9 0%, #f2f5f8 100%);
+    radial-gradient(64rem 46rem at 16% 24%, rgba(246, 192, 138, 0.21), transparent 66%),
+    radial-gradient(52rem 44rem at 52% 84%, rgba(168, 182, 214, 0.17), transparent 70%);
+  translate: var(--ambient-shift-x, 0px) calc(var(--ambient-shift-y, 0px) + var(--ambient-scroll-y, 0px));
+  animation: causticBreathWarm 24s ease-in-out infinite alternate;
+}
+
+/* Glacial cyan refraction lobe drifting asynchronously for organic fluidity */
+.ambient-snow-canvas::after {
+  background:
+    radial-gradient(58rem 48rem at 84% 34%, rgba(114, 184, 204, 0.21), transparent 68%),
+    radial-gradient(40rem 32rem at 36% 52%, rgba(255, 255, 255, 0.45), transparent 65%);
+  translate: calc(var(--ambient-shift-x, 0px) * -0.75) calc(var(--ambient-shift-y, 0px) * -0.75 + var(--ambient-scroll-y, 0px) * -0.65);
+  animation: causticBreathCool 31s ease-in-out infinite alternate;
+}
+
+@keyframes causticBreathWarm {
+  0% {
+    transform: translate3d(-1.8%, -1.2%, 0) scale(1);
+    opacity: 0.86;
+  }
+  50% {
+    transform: translate3d(2.2%, 1.6%, 0) scale(1.045);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-0.6%, 2.4%, 0) scale(0.985);
+    opacity: 0.9;
+  }
+}
+
+@keyframes causticBreathCool {
+  0% {
+    transform: translate3d(1.6%, 1.4%, 0) scale(1.02);
+    opacity: 0.92;
+  }
+  50% {
+    transform: translate3d(-2.4%, -1.2%, 0) scale(0.975);
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate3d(0.8%, -2.0%, 0) scale(1.05);
+    opacity: 1;
+  }
+}
+
+body.reading-quiet-mode .ambient-snow-canvas {
+  background: linear-gradient(180deg, #f6f7f9 0%, #f2f5f8 100%);
+}
+
+body.reading-quiet-mode .ambient-snow-canvas::before {
+  opacity: 0.36;
+  animation-duration: 36s;
+}
+
+body.reading-quiet-mode .ambient-snow-canvas::after {
+  opacity: 0.4;
+  animation-duration: 44s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-snow-canvas::before,
+  .ambient-snow-canvas::after {
+    animation: none;
+    translate: 0 0;
+  }
 }
 
 /* Core Apple Liquid Glass Surface */
