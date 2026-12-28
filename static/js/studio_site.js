@@ -182,14 +182,64 @@
 
   function bindAbout() {
     const ta = $("aboutMarkdown");
+    const host = $("aboutEditorHost");
     if (!ta) return;
     ta.value = model.about_md || "";
-    ta.addEventListener("input", () => {
-      model.about_md = ta.value;
-      markDirty();
+
+    const scheduleAboutPreview = () => {
       if (previewTimer) clearTimeout(previewTimer);
       previewTimer = setTimeout(renderAboutPreview, 260);
-    });
+    };
+
+    if (window.SnowlitEditor && typeof window.SnowlitEditor.create === "function" && host) {
+      const aboutEditor = window.SnowlitEditor.create({
+        container: host,
+        initialValue: model.about_md || "",
+        placeholder: "书写关于页面的 Markdown 正文，输入 / 唤出快捷指令...",
+        mode: "live",
+        category: "tech",
+        onChange(md) {
+          model.about_md = md;
+          ta.value = md;
+          markDirty();
+          scheduleAboutPreview();
+        },
+        onSaveDraft() {
+          save();
+        }
+      });
+
+      document.querySelectorAll("#aboutModeTabs .snow-mode-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const m = btn.dataset.aboutMode === "source" ? "source" : "live";
+          aboutEditor.setShapingMode(m);
+          document.querySelectorAll("#aboutModeTabs .snow-mode-btn").forEach((b) => {
+            const on = b === btn;
+            b.classList.toggle("is-active", on);
+            b.setAttribute("aria-selected", on ? "true" : "false");
+          });
+        });
+      });
+
+      const cjkBtn = $("aboutCjkFormatBtn");
+      if (cjkBtn) {
+        cjkBtn.addEventListener("click", () => {
+          const changed = aboutEditor.formatCjk();
+          if (window.showToast) {
+            window.showToast(changed ? "已整理中英文排版间距（⌘Z 可撤销）" : "当前排版间距已很整洁");
+          }
+        });
+      }
+    } else {
+      if (host) host.classList.add("hidden");
+      ta.classList.remove("hidden");
+      ta.addEventListener("input", () => {
+        model.about_md = ta.value;
+        markDirty();
+        scheduleAboutPreview();
+      });
+    }
+
     renderAboutPreview();
   }
 
