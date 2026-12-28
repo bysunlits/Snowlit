@@ -196,10 +196,31 @@
     }
 
     const searchInput = document.getElementById("streamSearchInput");
+    const clearSearchBtn = document.getElementById("clearStreamSearchBtn");
+
+    function syncClearSearchBtn() {
+      if (!clearSearchBtn || !searchInput) return;
+      const hasVal = searchInput.value.trim().length > 0;
+      clearSearchBtn.classList.toggle("hidden", !hasVal);
+      clearSearchBtn.classList.toggle("inline-flex", hasVal);
+    }
+
     if (searchInput) {
       searchInput.addEventListener("input", (e) => {
         state.streamQuery = e.target.value;
+        syncClearSearchBtn();
         applyStreamFilters();
+      });
+      syncClearSearchBtn();
+    }
+
+    if (clearSearchBtn && searchInput) {
+      clearSearchBtn.addEventListener("click", () => {
+        searchInput.value = "";
+        state.streamQuery = "";
+        syncClearSearchBtn();
+        applyStreamFilters();
+        searchInput.focus();
       });
     }
 
@@ -210,6 +231,7 @@
         state.streamTag = null;
         state.streamQuery = "";
         if (searchInput) searchInput.value = "";
+        syncClearSearchBtn();
         applyStreamFilters();
       });
     }
