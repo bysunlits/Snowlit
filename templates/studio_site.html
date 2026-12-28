@@ -73,11 +73,25 @@
       <!-- About page -->
       <section class="liquid-glass rounded-[24px] p-5 sm:p-6">
         <div class="relative z-10">
-          <h2 class="text-sm font-semibold text-slate-900 mb-1">关于页面</h2>
-          <p class="text-[11px] text-slate-500 mb-4">Markdown 正文，和文章使用同一个渲染器。</p>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-semibold text-slate-900 mb-0.5">关于页面</h2>
+              <p class="text-[11px] text-slate-500">支持实时整形、/ 斜杠命令与 Rust 同源预览。</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <div id="aboutModeTabs" class="snow-mode-tabs" role="tablist" aria-label="关于页编辑模式">
+                <button type="button" role="tab" data-about-mode="live" aria-selected="true" class="snow-mode-btn is-active">实时整形</button>
+                <button type="button" role="tab" data-about-mode="source" aria-selected="false" class="snow-mode-btn">源码</button>
+              </div>
+              <button id="aboutCjkFormatBtn" type="button" class="snow-tool-pill">中英排版</button>
+            </div>
+          </div>
           <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
-            <textarea id="aboutMarkdown" rows="18" class="w-full h-[420px] p-4 rounded-2xl font-mono-code text-[13px] leading-relaxed bg-white/85 focus:bg-white border border-slate-200/80 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#3b97ad]/30 resize-y"></textarea>
-            <div class="reading-sheet rounded-2xl p-5 h-[420px] overflow-y-auto">
+            <div class="relative">
+              <div id="aboutEditorHost" class="snow-editor-host snow-editor-compact" data-editor-mode="live" data-editor-category="tech"></div>
+              <textarea id="aboutMarkdown" rows="18" class="hidden w-full h-[420px] p-4 rounded-2xl font-mono-code text-[13px] leading-relaxed bg-white/85 focus:bg-white border border-slate-200/80 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#3b97ad]/30 resize-y"></textarea>
+            </div>
+            <div class="reading-sheet rounded-[20px] p-5 h-[420px] overflow-y-auto">
               <div class="text-[10.5px] font-mono-code text-slate-400 uppercase tracking-wider mb-3 pb-2 border-b border-slate-200/70">实时预览</div>
               <div id="aboutPreview" class="prose-winter text-[14.5px]"></div>
             </div>
@@ -134,5 +148,6 @@
 
 {% block scripts %}
   <script src="/static/js/editor-shortcuts.js" defer></script>
+  <script src="/static/vendor/snowlit-editor.bundle.js" defer></script>
   <script src="/static/js/studio_site.js" defer></script>
 {% endblock %}
